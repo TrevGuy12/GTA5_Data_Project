@@ -37,7 +37,7 @@ class SteamReviewCollector:
         self.app_id = app_id
         self.output_dir = output_dir
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        self.endpoint = f"https://store.steampowered.com/appreviews/{self.app_id}"
+        self.endpoint = STEAM_REVIEWS_URL
         self.reviews_file = self.output_dir / "steam_reviews.jsonl"
         self.checkpoint_file = self.output_dir / "steam_checkpoint.json"
 
@@ -67,7 +67,7 @@ class SteamReviewCollector:
     def fetch_batch(self, cursor: str = "*", num_per_page: int = 100, max_retries: int = 5) -> Optional[dict]:
         """Fetch a single page/batch of reviews with retry logic and exponential backoff."""
         params = {
-            "json": 1,
+            "appid": self.app_id,
             "filter": "all",
             "language": "all",
             "review_type": "all",
@@ -94,13 +94,10 @@ class SteamReviewCollector:
                 response.raise_for_status()
                 data = response.json()
 
-                if not data.get("success"):
-                    print(f"[Collector] Warning: API returned success=False (attempt {attempt}).")
-                    time.sleep(backoff)
-                    backoff *= 2.0
-                    continue
+                # Steamworks returns payload inside 'response'
+                resp_payload = data.get("response", data)
 
-                return data
+                return resp_payload
 
             except (requests.exceptions.RequestException, json.JSONDecodeError) as e:
                 print(f"[Collector] Request error ({e}) on attempt {attempt}/{max_retries}. Retrying in {backoff:.1f}s...")

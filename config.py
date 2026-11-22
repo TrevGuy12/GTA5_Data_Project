@@ -2,10 +2,13 @@
 
 import os
 from pathlib import Path
-from dotenv import load_dotenv
 
 # Load optional .env file for PostgreSQL credentials
-load_dotenv()
+try:
+    from dotenv import load_dotenv
+    load_dotenv()
+except ImportError:
+    pass
 
 # Base Paths
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -32,8 +35,9 @@ def get_postgres_uri() -> str:
 
 # Steam API Configuration
 # GTA V AppID on Steam is 271590
+# Official Steamworks Web API endpoint for user reviews
 STEAM_APP_ID = 271590
-STEAM_REVIEWS_URL = f"https://store.steampowered.com/appreviews/{STEAM_APP_ID}"
+STEAM_REVIEWS_URL = "https://api.steampowered.com/IUserReviewsService/GetAppReviews/v1/"
 
 # OpenCritic Configuration
 OPENCRITIC_BASE_URL = "https://api.opencritic.com/api"
