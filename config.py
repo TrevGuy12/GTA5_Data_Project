@@ -13,8 +13,11 @@ DATA_DIR = PROJECT_ROOT / "data"
 RAW_DATA_DIR = DATA_DIR / "raw"
 PROCESSED_DATA_DIR = DATA_DIR / "processed"
 
-# Local Analytics Engine (DuckDB)
-DUCKDB_PATH = DATA_DIR / "gta5_analytics.duckdb"
+# Processed Dataset Files (Parquet & CSV for fast Python / Pandas manipulation)
+CLEAN_STEAM_FILE = PROCESSED_DATA_DIR / "clean_steam_reviews.parquet"
+CLEAN_CRITIC_FILE = PROCESSED_DATA_DIR / "clean_critic_reviews.parquet"
+AGGREGATED_TIMELINE_CSV = PROCESSED_DATA_DIR / "aggregated_rating_timeline.csv"
+AGGREGATED_TIMELINE_PARQUET = PROCESSED_DATA_DIR / "aggregated_rating_timeline.parquet"
 
 # PostgreSQL Configuration (Serving database for the website)
 PG_HOST = os.getenv("PG_HOST", "localhost")

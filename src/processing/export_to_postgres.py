@@ -1,14 +1,14 @@
-"""Bridge module to export aggregated data from DuckDB to PostgreSQL.
+"""Bridge module to export aggregated data from Pandas to PostgreSQL.
 
 Serves the website frontend by publishing the clean, aggregated rating
-timeline into a PostgreSQL database with proper web indexing.
+timeline directly from a Pandas DataFrame into a PostgreSQL database.
 """
 
 from typing import Optional
-import duckdb
+from pathlib import Path
 import pandas as pd
 from sqlalchemy import create_engine, text
-from config import DUCKDB_PATH, get_postgres_uri
+from config import AGGREGATED_TIMELINE_CSV, get_postgres_uri
 
 
 def init_postgres_schema(engine=None):
@@ -36,20 +36,24 @@ def init_postgres_schema(engine=None):
     print("[PostgreSQL] Tables & indexes initialized successfully.")
 
 
-def export_aggregated_to_postgres(duckdb_path=DUCKDB_PATH, engine=None):
-    """Reads the aggregated timeline from DuckDB and updates PostgreSQL."""
+def export_dataframe_to_postgres(df: Optional[pd.DataFrame] = None, csv_path: Path = AGGREGATED_TIMELINE_CSV, engine=None):
+    """Writes an aggregated DataFrame directly to PostgreSQL.
+    
+    If no DataFrame is provided, attempts to load from the processed CSV.
+    """
     if engine is None:
         engine = create_engine(get_postgres_uri())
 
-    # Read from DuckDB
-    con = duckdb.connect(str(duckdb_path))
-    try:
-        df = con.execute("SELECT * FROM aggregated_rating_timeline ORDER BY time_period ASC").fetchdf()
-    finally:
-        con.close()
+    if df is None or df.empty:
+        if csv_path.exists():
+            print(f"[Export] Loading timeline from {csv_path.name}...")
+            df = pd.read_csv(csv_path)
+        else:
+            print("[Export] No DataFrame provided and no processed timeline CSV found.")
+            return
 
     if df.empty:
-        print("[Export] No records found in DuckDB aggregated_rating_timeline. Nothing to export yet.")
+        print("[Export] DataFrame is empty. Nothing to export.")
         return
 
     # Write to PostgreSQL

@@ -1,8 +1,8 @@
 # %% [markdown]
-# # GTA 5 Data Sanity & Integrity Check Sandbox
+# # GTA 5 Data Sanity & Integrity Check Sandbox (Pure Python / Pandas)
 # 
-# Use this notebook to inspect DuckDB data, verify score distributions,
-# detect corrupted rows, and sanity check tables before exporting to PostgreSQL.
+# Use this notebook to inspect raw and processed review data, verify score distributions,
+# detect corrupted rows, and sanity check DataFrames before exporting to PostgreSQL.
 
 # %%
 import sys
@@ -12,74 +12,77 @@ from pathlib import Path
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT))
 
-import duckdb
 import pandas as pd
-from config import DUCKDB_PATH
+import numpy as np
+from config import (
+    CLEAN_STEAM_FILE,
+    CLEAN_CRITIC_FILE,
+    AGGREGATED_TIMELINE_CSV,
+    RAW_DATA_DIR,
+)
+from src.processing.pipeline import ReviewDataPipeline
 
-print(f"Connecting to DuckDB at: {DUCKDB_PATH}")
-con = duckdb.connect(str(DUCKDB_PATH), read_only=True)
-
-# %% [markdown]
-# ## 1. Row Counts & Table Status
-# Check how many rows exist in each table.
-
-# %%
-tables = con.execute("SHOW TABLES").fetchall()
-print("Available Tables:", tables)
-
-for (table_name,) in tables:
-    count = con.execute(f"SELECT COUNT(*) FROM {table_name}").fetchone()[0]
-    print(f" - {table_name}: {count:,} records")
+print(f"Data directory: {RAW_DATA_DIR.parent}")
+pipeline = ReviewDataPipeline()
 
 # %% [markdown]
-# ## 2. Data Integrity Checks
-# Verify score ranges, missing values, and date boundaries.
+# ## 1. Load Raw Review Data via Pipeline
+# Read raw JSON files from `data/raw/` and convert them directly to Pandas DataFrames.
 
 # %%
-# Check Critic score ranges (must be 0.0 - 100.0)
-critic_anomalies = con.execute("""
-    SELECT COUNT(*) 
-    FROM raw_critic_reviews 
-    WHERE score_normalized < 0 OR score_normalized > 100
-""").fetchone()[0]
-print(f"Critic scores outside 0-100 range: {critic_anomalies}")
+raw_steam_df = pipeline.load_raw_steam_reviews()
+raw_critic_df = pipeline.load_raw_critic_reviews()
 
-# Check for unexpected dates (before GTA V launch in Sept 2013 or future dates)
-date_anomalies = con.execute("""
-    SELECT COUNT(*) 
-    FROM raw_steam_reviews 
-    WHERE review_date < '2013-09-01' OR review_date > CURRENT_DATE
-""").fetchone()[0]
-print(f"Steam reviews with invalid dates: {date_anomalies}")
+print(f"Loaded Raw Steam Reviews: {len(raw_steam_df):,} records")
+print(f"Loaded Raw Critic Reviews: {len(raw_critic_df):,} records")
 
 # %% [markdown]
-# ## 3. Sample Spot-Check
-# Look at random records to make sure fields look clean.
+# ## 2. Data Cleaning & Normalization Checks
+# Clean the records and verify that normalized critic scores stay strictly within 0.0 – 100.0.
 
 # %%
-print("--- Sample Critic Reviews ---")
-display_critic = con.execute("SELECT * FROM raw_critic_reviews LIMIT 5").fetchdf()
-print(display_critic)
+clean_steam_df = pipeline.clean_steam_data(raw_steam_df)
+clean_critic_df = pipeline.clean_critic_data(raw_critic_df)
 
-print("\n--- Sample Steam Reviews ---")
-display_steam = con.execute("SELECT * FROM raw_steam_reviews LIMIT 5").fetchdf()
-print(display_steam)
+if not clean_critic_df.empty:
+    critic_anomalies = clean_critic_df[
+        (clean_critic_df["score_normalized"] < 0) | (clean_critic_df["score_normalized"] > 100)
+    ]
+    print(f"Critic scores outside 0–100 range: {len(critic_anomalies)}")
+
+if not clean_steam_df.empty:
+    # Check for invalid dates (before GTA V initial Sept 2013 launch)
+    invalid_dates = clean_steam_df[
+        pd.to_datetime(clean_steam_df["review_date"]) < pd.to_datetime("2013-09-01")
+    ]
+    print(f"Steam reviews with pre-release dates: {len(invalid_dates)}")
 
 # %% [markdown]
-# ## 4. Aggregated Timeline Preview
-# Preview monthly player approval percentages alongside critic scores.
+# ## 3. Inspect Summary Statistics
+# View distributions, playtime percentiles, and missing value counts.
 
 # %%
-timeline_df = con.execute("""
-    SELECT time_period, player_review_count, player_positive_pct, critic_avg_score, notable_event
-    FROM aggregated_rating_timeline
-    ORDER BY time_period ASC
-    LIMIT 12
-""").fetchdf()
+if not clean_steam_df.empty:
+    print("--- Steam Player Review Stats ---")
+    print(clean_steam_df[["playtime_at_review_hours", "votes_helpful"]].describe())
+    print("\nMissing Values:")
+    print(clean_steam_df.isna().sum())
 
-print("--- Aggregated Timeline Preview ---")
-print(timeline_df)
+if not clean_critic_df.empty:
+    print("\n--- Critic Review Stats ---")
+    print(clean_critic_df[["score_normalized"]].describe())
+    print("\nMissing Values:")
+    print(clean_critic_df.isna().sum())
+
+# %% [markdown]
+# ## 4. Sample Spot-Check
+# Inspect a random sample of rows directly in Python.
 
 # %%
-# Close connection when finished
-con.close()
+if not clean_steam_df.empty:
+    print("--- Sample Steam Reviews ---")
+    print(clean_steam_df.head(5)[["review_id", "voted_up", "playtime_at_review_hours", "review_date"]])
+
+if not clean_critic_df.empty:
+    print("--- Sample Critic Reviews ---")
+    print(clean_critic_df.head(5)[["outlet_name", "score_raw", "score_normalized", "review_date", "platform"]])

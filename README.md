@@ -9,17 +9,18 @@ The core deliverable is an interactive, comparative time-series graph highlighti
 
 ---
 
-## Architecture: DuckDB (OLAP) ➔ PostgreSQL (OLTP) ➔ Website
+## Architecture: Python (Pandas / Parquet) ➔ PostgreSQL (OLTP) ➔ Website
 
 ```text
 [Steam & OpenCritic APIs]
          │
          ▼
  ┌───────────────┐
- │   DuckDB      │  ◄── (Heavy Lifting / OLAP Engine)
- └───────┬───────┘      • Ingests raw review data
+ │ Pure Python   │  ◄── (Processing & Data Wrangling via Pandas)
+ └───────┬───────┘      • Ingests raw review JSON/CSV responses
          │              • Normalizes diverse review scores (0–100 scale)
-         │              • Fast monthly aggregations (1.5M+ rows)
+         │              • Flexible Python transformations, filtering & aggregations
+         │              • Local Parquet/CSV caching in data/processed/
          │
          ▼ (Sync Clean Tables)
  ┌───────────────┐
@@ -41,9 +42,8 @@ The core deliverable is an interactive, comparative time-series graph highlighti
 GTA5_Data_Project/
 │
 ├── data/
-│   ├── raw/                  # Storage for pristine API responses
-│   ├── processed/            # Cleaned, filtered CSV/Parquet files
-│   └── gta5_analytics.duckdb # Local DuckDB database file
+│   ├── raw/                  # Storage for pristine API responses (JSON/CSV)
+│   └── processed/            # Cleaned, filtered Parquet/CSV files (Python / Pandas ready)
 │
 ├── src/
 │   ├── collectors/           # Data scraping and API fetching logic
@@ -51,48 +51,48 @@ GTA5_Data_Project/
 │   │   └── opencritic_collector.py  # Fetches OpenCritic review scores & publish dates
 │   │
 │   ├── processing/           # Data cleaning & normalization pipeline
-│   │   ├── duckdb_manager.py        # DuckDB table initialization and queries
+│   │   ├── pipeline.py              # Pure Python / Pandas pipeline orchestrator
 │   │   ├── normalizer.py            # Converts different rating scales to a standard 0–100 scale
 │   │   ├── aggregator.py            # Groups data into monthly/quarterly time buckets for trends
-│   │   └── export_to_postgres.py    # Bridges clean aggregated data to PostgreSQL
+│   │   └── export_to_postgres.py    # Bridges clean aggregated data directly to PostgreSQL
 │   │
 │   └── visualization/        # Graph generation & dashboard
 │       └── plot_trends.py           # Generates dual-axis interactive time-series graphs
 │
 ├── notebooks/                # Jupyter / exploratory notebooks for quick data inspection
-│   └── exploratory_analysis.ipynb
+│   └── data_sanity_check.py  # Interactive Python sanity check sandbox
 │
 ├── .env.example              # Template for PostgreSQL connection settings
 ├── config.py                 # API endpoints, DB configs, AppID, and GTA 5 milestones
-├── requirements.txt          # Python dependencies (requests, duckdb, psycopg2, plotly, etc.)
+├── requirements.txt          # Python dependencies (requests, pandas, pyarrow, sqlalchemy, etc.)
 └── README.md                 # Project documentation and setup instructions
 ```
 
 ---
 
-## Database Schemas
+## Datasets & Schemas
 
-### 1. `raw_steam_reviews` (DuckDB)
-- `review_id` (VARCHAR PRIMARY KEY)
-- `voted_up` (BOOLEAN: 1 = Positive, 0 = Negative)
-- `playtime_at_review_hours` (DOUBLE)
-- `timestamp_created` (BIGINT: Unix timestamp)
-- `review_date` (DATE: YYYY-MM-DD)
-- `votes_helpful` (INTEGER)
-- `weighted_vote_score` (DOUBLE)
-- `steam_purchase` (BOOLEAN)
+### 1. `clean_steam_reviews`
+- `review_id` (str: unique Steam recommendation ID)
+- `voted_up` (bool: True = Positive, False = Negative)
+- `playtime_at_review_hours` (float)
+- `timestamp_created` (int: Unix timestamp)
+- `review_date` (date: YYYY-MM-DD)
+- `votes_helpful` (int)
+- `weighted_vote_score` (float)
+- `steam_purchase` (bool)
 
-### 2. `raw_critic_reviews` (DuckDB)
-- `review_id` (VARCHAR PRIMARY KEY)
-- `outlet_name` (VARCHAR)
-- `critic_name` (VARCHAR)
-- `score_raw` (VARCHAR)
-- `score_normalized` (DOUBLE: 0.0 - 100.0)
-- `review_date` (DATE: YYYY-MM-DD)
-- `platform` (VARCHAR)
-- `url` (VARCHAR)
+### 2. `clean_critic_reviews`
+- `review_id` (str: unique ID)
+- `outlet_name` (str)
+- `critic_name` (str)
+- `score_raw` (str)
+- `score_normalized` (float: 0.0 - 100.0)
+- `review_date` (date: YYYY-MM-DD)
+- `platform` (str)
+- `url` (str)
 
-### 3. `aggregated_rating_timeline` (DuckDB & PostgreSQL)
+### 3. `aggregated_rating_timeline` (PostgreSQL & CSV)
 - `time_period` (VARCHAR PRIMARY KEY: YYYY-MM)
 - `year` (INTEGER)
 - `month` (INTEGER)

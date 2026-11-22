@@ -11,4 +11,5 @@ Use this sandbox to verify data before anything is exported to PostgreSQL:
 - Spot-check random sample rows against raw Steam/OpenCritic pages.
 
 ### Files
-- `data_sanity_check.py`: Pre-configured script with interactive cell blocks (`# %%`). You can run it directly in your IDE's Interactive Notebook mode or via terminal.
+- `data_sanity_check.py`: Pre-configured script with interactive cell blocks (`# %%`). You can run it directly in your IDE's Interactive Notebook mode or via terminal with pure Python and Pandas.
+- `data_sanity_check.ipynb`: Jupyter Notebook equivalent.
