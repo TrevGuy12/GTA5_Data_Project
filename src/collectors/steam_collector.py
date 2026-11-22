@@ -25,6 +25,7 @@ if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
 from config import RAW_DATA_DIR, STEAM_APP_ID, STEAM_REVIEWS_URL
+from src.processing.pipeline import ReviewDataPipeline
 
 
 class SteamReviewCollector:
@@ -114,6 +115,7 @@ class SteamReviewCollector:
         delay_seconds: float = 1.0,
         resume: bool = True,
         batch_report_size: int = 500,
+        auto_clean: bool = True,
     ) -> int:
         """Paginates and writes reviews directly to jsonl storage.
         
@@ -122,6 +124,7 @@ class SteamReviewCollector:
             delay_seconds: Pause between requests to stay within rate limits.
             resume: Whether to resume from the last saved cursor.
             batch_report_size: Report milestone progress every N reviews (default 500).
+            auto_clean: Automatically run cleaning pipeline to update clean parquet file.
             
         Returns:
             Number of reviews collected in this run.
@@ -199,6 +202,14 @@ class SteamReviewCollector:
                         f"| Session: +{session_collected:,}"
                     )
                     last_reported_milestone = total_collected
+
+                    # Periodically auto-clean every 2,500 reviews
+                    if auto_clean and total_collected % 2500 == 0:
+                        try:
+                            print(f"[Collector] Triggering periodic pipeline cleaning at {total_collected:,} reviews...")
+                            ReviewDataPipeline().run_steam_pipeline()
+                        except Exception as e:
+                            print(f"[Collector] Auto-clean notice: {e}")
                 else:
                     print(
                         f"[Collector] Page saved (+{count}) | "
@@ -209,6 +220,13 @@ class SteamReviewCollector:
                 time.sleep(delay_seconds)
 
         self.save_checkpoint(cursor, total_collected)
+        if auto_clean and session_collected > 0:
+            print(f"[Collector] Running final data cleaning pipeline for all {total_collected:,} reviews...")
+            try:
+                ReviewDataPipeline().run_steam_pipeline()
+            except Exception as e:
+                print(f"[Collector] Auto-clean notice: {e}")
+
         print(f"[Collector] Run complete. Total reviews in storage: {total_collected:,} (+{session_collected:,} this session).")
         return session_collected
 
