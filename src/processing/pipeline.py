@@ -29,8 +29,23 @@ class ReviewDataPipeline:
         self.processed_dir.mkdir(parents=True, exist_ok=True)
 
     def load_raw_steam_reviews(self) -> pd.DataFrame:
-        """Loads and consolidates all raw Steam review JSON/Parquet/CSV files."""
+        """Loads and consolidates raw Steam review data from JSONL and JSON files."""
         records = []
+        jsonl_file = self.raw_dir / "steam_reviews.jsonl"
+        
+        # 1. Read primary streaming JSONL storage
+        if jsonl_file.exists():
+            try:
+                with open(jsonl_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line:
+                            records.append(json.loads(line))
+                print(f"[Pipeline] Loaded {len(records):,} records from {jsonl_file.name}")
+            except Exception as e:
+                print(f"[Pipeline] Error reading {jsonl_file.name}: {e}")
+
+        # 2. Check for any legacy or batch JSON files
         for file in self.raw_dir.glob("steam_reviews_*.json"):
             try:
                 with open(file, "r", encoding="utf-8") as f:
