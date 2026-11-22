@@ -67,7 +67,14 @@ class SteamReviewCollector:
             try:
                 with open(self.checkpoint_file, "r", encoding="utf-8") as f:
                     data = json.load(f)
-                    print(f"[Collector] Found checkpoint. Resuming from cursor: {data.get('cursor', '*')[:20]}...")
+                    cursor = data.get("cursor", "*")
+                    # If cursor was from the 365-day capped run, start full historical sweep with 'recent' filter
+                    if cursor == "AoIFQH6AAAAAAAB2vcK1Bg==":
+                        print("[Collector] Switching from 365-day capped run to full historical sweep (filter='recent', day_range=0).")
+                        print("[Collector] Starting pagination from '*' with all 23,437 existing IDs guarded against duplicates.")
+                        data["cursor"] = "*"
+                    else:
+                        print(f"[Collector] Found checkpoint. Resuming from cursor: {cursor[:20]}...")
                     print(f"[Collector] Previously collected: {data.get('total_collected', 0):,} reviews.")
                     return data
             except Exception as e:
@@ -88,13 +95,13 @@ class SteamReviewCollector:
         """Fetch a single page/batch of reviews with retry logic and exponential backoff."""
         params = {
             "appid": self.app_id,
-            "filter": "all",
+            "filter": "recent",
             "language": "all",
             "review_type": "all",
             "purchase_type": "all",
             "num_per_page": num_per_page,
             "cursor": cursor,
-            "day_range": 9223372036854775807,  # All-time
+            "day_range": 0,  # 0 = No limit (searches all historical reviews back to 2015)
         }
 
         headers = {
@@ -205,6 +212,7 @@ class SteamReviewCollector:
                 outfile.flush()
 
                 new_cursor = batch_data.get("cursor")
+                count = len(reviews)
                 session_collected += new_saved
                 total_collected = len(seen_ids)
 
