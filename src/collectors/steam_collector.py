@@ -43,6 +43,24 @@ class SteamReviewCollector:
         self.reviews_file = self.output_dir / "steam_reviews.jsonl"
         self.checkpoint_file = self.output_dir / "steam_checkpoint.json"
 
+    def load_seen_ids(self) -> set:
+        """Loads all existing review IDs from the JSONL file to prevent any duplicates."""
+        seen = set()
+        if self.reviews_file.exists():
+            try:
+                with open(self.reviews_file, "r", encoding="utf-8") as f:
+                    for line in f:
+                        line = line.strip()
+                        if line:
+                            data = json.loads(line)
+                            rec_id = str(data.get("recommendationid"))
+                            if rec_id:
+                                seen.add(rec_id)
+                print(f"[Collector] Loaded {len(seen):,} existing unique review IDs (duplicate guard active).")
+            except Exception as e:
+                print(f"[Collector] Notice loading existing IDs: {e}")
+        return seen
+
     def load_checkpoint(self) -> Dict:
         """Loads existing checkpoint if available, or returns default initial state."""
         if self.checkpoint_file.exists():
@@ -129,9 +147,10 @@ class SteamReviewCollector:
         Returns:
             Number of reviews collected in this run.
         """
+        seen_ids = self.load_seen_ids()
         checkpoint = self.load_checkpoint() if resume else {"cursor": "*", "total_collected": 0}
         cursor = checkpoint.get("cursor", "*")
-        total_collected = checkpoint.get("total_collected", 0)
+        total_collected = len(seen_ids) if seen_ids else checkpoint.get("total_collected", 0)
         session_collected = 0
 
         # Graceful interruption handler
@@ -173,16 +192,21 @@ class SteamReviewCollector:
                     print("[Collector] No more reviews returned by API. Complete historical collection reached!")
                     break
 
-                # Stream reviews line by line to JSONL file
+                # Stream reviews line by line to JSONL file (strict deduplication)
+                new_saved = 0
                 for rev in reviews:
+                    rec_id = str(rev.get("recommendationid"))
+                    if rec_id in seen_ids:
+                        continue
+                    seen_ids.add(rec_id)
                     outfile.write(json.dumps(rev, ensure_ascii=False) + "\n")
+                    new_saved += 1
 
                 outfile.flush()
 
                 new_cursor = batch_data.get("cursor")
-                count = len(reviews)
-                session_collected += count
-                total_collected += count
+                session_collected += new_saved
+                total_collected = len(seen_ids)
 
                 # Check if cursor is exhausted or stuck in a loop
                 if not new_cursor or new_cursor == cursor:
