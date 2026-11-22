@@ -1,0 +1,30 @@
+# Byte-compiled / optimized / Pylance
+__pycache__/
+*.py[cod]
+*$py.class
+*.ipynb_checkpoints
+
+# Virtual Environments
+venv/
+.venv/
+env/
+
+# Environment / Secret Variables
+.env
+.env.local
+
+# Databases & Local Analytics Engines
+*.duckdb
+*.duckdb.wal
+data/database.sqlite
+data/database.sqlite-journal
+
+# Data dumps (keep large raw dumps out of version control)
+data/raw/*
+!data/raw/.gitkeep
+data/processed/*
+!data/processed/.gitkeep
+
+# Logs & exports
+*.log
+exports/

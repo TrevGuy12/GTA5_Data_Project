@@ -1,0 +1,22 @@
+# Data collection and API requests
+requests>=2.31.0
+urllib3>=2.0.0
+
+# Analytics & Processing (OLAP)
+duckdb>=0.9.0
+pandas>=2.0.0
+numpy>=1.24.0
+
+# Database & PostgreSQL Bridge (OLTP)
+sqlalchemy>=2.0.0
+psycopg2-binary>=2.9.0
+python-dotenv>=1.0.0
+
+# Visualization & Charts
+plotly>=5.18.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# Optional interactive notebooks
+jupyter>=1.0.0
+notebook>=7.0.0
