@@ -4,9 +4,16 @@ Handles loading raw API dumps (JSON / CSV), cleaning, normalizing,
 and outputting processed datasets into Pandas DataFrames and local Parquet/CSV files.
 """
 
-from pathlib import Path
-from typing import Optional, Union
 import json
+from pathlib import Path
+import sys
+from typing import Optional, Union
+
+# Ensure project root is in sys.path
+PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 import pandas as pd
 
 from config import (
@@ -170,16 +177,16 @@ class ReviewDataPipeline:
 
     def save_processed(
         self,
-        steam_df: pd.DataFrame,
-        critic_df: pd.DataFrame,
+        steam_df: Optional[pd.DataFrame] = None,
+        critic_df: Optional[pd.DataFrame] = None,
         aggregated_df: Optional[pd.DataFrame] = None,
     ):
         """Saves clean dataframes to Parquet and CSV files for easy Python analysis."""
-        if not steam_df.empty:
+        if steam_df is not None and not steam_df.empty:
             steam_df.to_parquet(CLEAN_STEAM_FILE, index=False)
             print(f"[Pipeline] Saved {len(steam_df)} clean Steam reviews to {CLEAN_STEAM_FILE.name}")
 
-        if not critic_df.empty:
+        if critic_df is not None and not critic_df.empty:
             critic_df.to_parquet(CLEAN_CRITIC_FILE, index=False)
             print(f"[Pipeline] Saved {len(critic_df)} clean Critic reviews to {CLEAN_CRITIC_FILE.name}")
 
@@ -187,7 +194,19 @@ class ReviewDataPipeline:
             aggregated_df.to_csv(AGGREGATED_TIMELINE_CSV, index=False)
             print(f"[Pipeline] Saved timeline aggregation ({len(aggregated_df)} periods) to {AGGREGATED_TIMELINE_CSV.name}")
 
+    def run_steam_pipeline(self, gut_language_mismatches: bool = True) -> pd.DataFrame:
+        """Loads raw reviews from data/raw/, cleans them, and saves to data/processed/."""
+        print("[Pipeline] Running Steam data cleaning pipeline...")
+        raw_df = self.load_raw_steam_reviews()
+        if raw_df.empty:
+            print("[Pipeline] No raw Steam reviews found in data/raw/.")
+            return pd.DataFrame()
+
+        clean_df = self.clean_steam_data(raw_df, gut_language_mismatches=gut_language_mismatches)
+        self.save_processed(steam_df=clean_df)
+        return clean_df
+
 
 if __name__ == "__main__":
     pipeline = ReviewDataPipeline()
-    print("[Pipeline] ReviewDataPipeline initialized (pure Python / Pandas).")
+    pipeline.run_steam_pipeline()
