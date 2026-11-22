@@ -12,6 +12,7 @@ import argparse
 from datetime import datetime
 import json
 from pathlib import Path
+import signal
 import sys
 import time
 from typing import Dict, List, Optional
@@ -112,13 +113,15 @@ class SteamReviewCollector:
         max_reviews: Optional[int] = None,
         delay_seconds: float = 1.0,
         resume: bool = True,
+        batch_report_size: int = 500,
     ) -> int:
         """Paginates and writes reviews directly to jsonl storage.
         
         Args:
-            max_reviews: Stop after fetching this many reviews (useful for testing). None for all.
+            max_reviews: Stop after fetching this many reviews. None for all.
             delay_seconds: Pause between requests to stay within rate limits.
             resume: Whether to resume from the last saved cursor.
+            batch_report_size: Report milestone progress every N reviews (default 500).
             
         Returns:
             Number of reviews collected in this run.
@@ -128,14 +131,31 @@ class SteamReviewCollector:
         total_collected = checkpoint.get("total_collected", 0)
         session_collected = 0
 
-        print(f"[Collector] Starting Steam review collection for GTA V (AppID: {self.app_id})")
-        print(f"[Collector] Target storage: {self.reviews_file}")
+        # Graceful interruption handler
+        stop_requested = [False]
+
+        def handle_signal(sig, frame):
+            print("\n[Collector] Interruption signal received. Gracefully saving checkpoint and wrapping up...")
+            stop_requested[0] = True
+
+        signal.signal(signal.SIGINT, handle_signal)
+        signal.signal(signal.SIGTERM, handle_signal)
+
+        print(f"[Collector] ========================================================")
+        print(f"[Collector] Starting Steam Review Collection for GTA V (AppID: {self.app_id})")
+        print(f"[Collector] Output file: {self.reviews_file}")
+        print(f"[Collector] Checkpoint:  {self.checkpoint_file}")
+        print(f"[Collector] Current starting count: {total_collected:,} reviews")
         if max_reviews:
-            print(f"[Collector] Run limit: {max_reviews:,} reviews")
+            print(f"[Collector] Target limit for this run: {max_reviews:,} reviews")
+        else:
+            print(f"[Collector] Mode: FULL COLLECTION (pulling all historical reviews in batches of {batch_report_size})")
+        print(f"[Collector] ========================================================")
+
+        last_reported_milestone = total_collected
 
         with open(self.reviews_file, "a", encoding="utf-8") as outfile:
-            while True:
-                # Check if we reached the requested limit
+            while not stop_requested[0]:
                 if max_reviews and session_collected >= max_reviews:
                     print(f"[Collector] Reached target limit of {max_reviews:,} reviews for this session.")
                     break
@@ -147,7 +167,7 @@ class SteamReviewCollector:
 
                 reviews = batch_data.get("reviews", [])
                 if not reviews:
-                    print("[Collector] No more reviews returned by API. Collection complete!")
+                    print("[Collector] No more reviews returned by API. Complete historical collection reached!")
                     break
 
                 # Stream reviews line by line to JSONL file
@@ -170,15 +190,26 @@ class SteamReviewCollector:
                 cursor = new_cursor
                 self.save_checkpoint(cursor, total_collected)
 
-                print(
-                    f"[Collector] Batch saved: +{count} reviews | "
-                    f"Session total: {session_collected:,} | "
-                    f"Overall total: {total_collected:,}"
-                )
+                # Batch milestone report every 500 reviews
+                if (total_collected - last_reported_milestone) >= batch_report_size:
+                    batches_completed = total_collected // batch_report_size
+                    print(
+                        f"[Collector] ⭐ [Batch #{batches_completed}] Completed {batch_report_size}-review batch! "
+                        f"| Total Collected: {total_collected:,} "
+                        f"| Session: +{session_collected:,}"
+                    )
+                    last_reported_milestone = total_collected
+                else:
+                    print(
+                        f"[Collector] Page saved (+{count}) | "
+                        f"Session: +{session_collected:,} | "
+                        f"Total: {total_collected:,}"
+                    )
 
                 time.sleep(delay_seconds)
 
-        print(f"[Collector] Finished. Total reviews collected in this session: {session_collected:,}.")
+        self.save_checkpoint(cursor, total_collected)
+        print(f"[Collector] Run complete. Total reviews in storage: {total_collected:,} (+{session_collected:,} this session).")
         return session_collected
 
 
@@ -194,6 +225,12 @@ def main():
         "--all",
         action="store_true",
         help="Collect all historical reviews until exhausted.",
+    )
+    parser.add_argument(
+        "--batch-size",
+        type=int,
+        default=500,
+        help="Report progress and milestones every N reviews (default 500).",
     )
     parser.add_argument(
         "--delay",

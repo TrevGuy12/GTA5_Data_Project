@@ -18,6 +18,7 @@ from config import (
 )
 from src.processing.normalizer import normalize_critic_score, format_review_date
 from src.processing.aggregator import aggregate_monthly
+from src.processing.text_cleaner import strip_emojis, is_language_match
 
 
 class ReviewDataPipeline:
@@ -77,8 +78,17 @@ class ReviewDataPipeline:
             return pd.DataFrame()
         return pd.DataFrame(records)
 
-    def clean_steam_data(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Cleans raw Steam review records and formats dates."""
+    def clean_steam_data(self, df: pd.DataFrame, gut_language_mismatches: bool = True) -> pd.DataFrame:
+        """Cleans raw Steam review records.
+        
+        Transformations applied:
+        - Drops Steam Deck playtime and deck flags (retains only standard PC playtime).
+        - Strips all emojis, pictographs, symbols, and zero-width characters from review text.
+        - Identifies and guts reviews where the content doesn't match the declared language header.
+        - Filters out empty/blank reviews (e.g. reviews that were only emojis or ASCII art).
+        - Formats Unix timestamps to standard YYYY-MM-DD dates.
+        - Deduplicates by recommendation ID.
+        """
         if df.empty:
             return df
 
@@ -86,7 +96,7 @@ class ReviewDataPipeline:
         clean_df["review_id"] = df["recommendationid"].astype(str)
         clean_df["voted_up"] = df["voted_up"].astype(bool)
 
-        # Extract playtime in hours if author object exists
+        # 1. Standard player playtime in hours (completely ignores Steam Deck playtime/flags)
         if "author" in df.columns and isinstance(df["author"].iloc[0], dict):
             clean_df["playtime_at_review_hours"] = df["author"].apply(
                 lambda x: round(x.get("playtime_at_review", 0) / 60.0, 1) if isinstance(x, dict) else 0.0
@@ -94,15 +104,44 @@ class ReviewDataPipeline:
         else:
             clean_df["playtime_at_review_hours"] = df.get("playtime_at_review_hours", 0.0)
 
+        # 2. Declared language header
+        clean_df["language"] = df.get("language", "english").astype(str)
+
+        # 3. Emoji removal & text cleaning
+        raw_reviews = df.get("review", "").fillna("").astype(str)
+        clean_df["review_text"] = raw_reviews.apply(strip_emojis)
+
+        # 4. Language verification
+        clean_df["is_valid_language"] = [
+            is_language_match(text, lang)
+            for text, lang in zip(clean_df["review_text"], clean_df["language"])
+        ]
+
+        # 5. Metadata & timestamps
         clean_df["timestamp_created"] = df["timestamp_created"].astype("int64")
         clean_df["review_date"] = pd.to_datetime(clean_df["timestamp_created"], unit="s").dt.date
         clean_df["votes_helpful"] = df.get("votes_up", 0)
         clean_df["weighted_vote_score"] = df.get("weighted_vote_score", 0.0)
         clean_df["steam_purchase"] = df.get("steam_purchase", True)
 
+        initial_count = len(clean_df)
+
         # Deduplicate
         clean_df = clean_df.drop_duplicates(subset=["review_id"])
-        return clean_df
+
+        # Filter out empty reviews
+        clean_df = clean_df[clean_df["review_text"].str.strip() != ""]
+
+        # 6. Gut language mismatches if requested
+        if gut_language_mismatches:
+            mismatch_count = len(clean_df[~clean_df["is_valid_language"]])
+            clean_df = clean_df[clean_df["is_valid_language"]]
+            if mismatch_count > 0:
+                print(f"[Pipeline] Gutted {mismatch_count:,} reviews with mismatched language headers.")
+
+        dropped_count = initial_count - len(clean_df)
+        print(f"[Pipeline] Steam data cleaned: {len(clean_df):,} retained ({dropped_count:,} filtered/gutted).")
+        return clean_df.reset_index(drop=True)
 
     def clean_critic_data(self, df: pd.DataFrame) -> pd.DataFrame:
         """Cleans raw OpenCritic review records and normalizes scores to 0-100."""
