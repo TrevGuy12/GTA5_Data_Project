@@ -42,6 +42,32 @@ class SteamReviewCollector:
         self.endpoint = STEAM_REVIEWS_URL
         self.reviews_file = self.output_dir / "steam_reviews.jsonl"
         self.checkpoint_file = self.output_dir / "steam_checkpoint.json"
+        self.pid_file = self.output_dir / "collector.pid"
+
+    def acquire_lock(self) -> bool:
+        """Ensures only a single instance of the collector runs at any time."""
+        import os
+        if self.pid_file.exists():
+            try:
+                old_pid = int(self.pid_file.read_text().strip())
+                # Check if process is still alive
+                os.kill(old_pid, 0)
+                print(f"[Collector] ⛔ ERROR: Collector is already running under PID {old_pid}!")
+                print("[Collector] Exiting immediately to prevent dual-instance conflict.")
+                return False
+            except (OSError, ValueError):
+                # Stale PID file from an old crash/restart
+                pass
+        self.pid_file.write_text(str(os.getpid()))
+        return True
+
+    def release_lock(self):
+        """Removes the PID lock on exit."""
+        if self.pid_file.exists():
+            try:
+                self.pid_file.unlink()
+            except Exception:
+                pass
 
     def load_seen_ids(self) -> set:
         """Loads all existing review IDs from the JSONL file to prevent any duplicates."""
@@ -140,7 +166,7 @@ class SteamReviewCollector:
         delay_seconds: float = 1.0,
         resume: bool = True,
         batch_report_size: int = 500,
-        auto_clean: bool = True,
+        auto_clean: bool = False,
     ) -> int:
         """Paginates and writes reviews directly to jsonl storage.
         
@@ -155,6 +181,9 @@ class SteamReviewCollector:
             Number of reviews collected in this run.
         """
         seen_ids = self.load_seen_ids()
+        if not self.acquire_lock():
+            return 0
+
         checkpoint = self.load_checkpoint() if resume else {"cursor": "*", "total_collected": 0}
         cursor = checkpoint.get("cursor", "*")
         total_collected = len(seen_ids) if seen_ids else checkpoint.get("total_collected", 0)
@@ -166,6 +195,7 @@ class SteamReviewCollector:
         def handle_signal(sig, frame):
             print("\n[Collector] Interruption signal received. Gracefully saving checkpoint and wrapping up...")
             stop_requested[0] = True
+            self.release_lock()
 
         signal.signal(signal.SIGINT, handle_signal)
         signal.signal(signal.SIGTERM, handle_signal)
@@ -252,6 +282,7 @@ class SteamReviewCollector:
                 time.sleep(delay_seconds)
 
         self.save_checkpoint(cursor, total_collected)
+        self.release_lock()
         if auto_clean and session_collected > 0:
             print(f"[Collector] Running final data cleaning pipeline for all {total_collected:,} reviews...")
             try:
