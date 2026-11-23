@@ -150,29 +150,83 @@ class ReviewDataPipeline:
         print(f"[Pipeline] Steam data cleaned: {len(clean_df):,} retained ({dropped_count:,} filtered/gutted).")
         return clean_df.reset_index(drop=True)
 
-    def clean_critic_data(self, df: pd.DataFrame) -> pd.DataFrame:
-        """Cleans raw OpenCritic review records and normalizes scores to 0-100."""
-        if df.empty:
-            return df
+    def clean_critic_data(self, df: Union[pd.DataFrame, list]) -> pd.DataFrame:
+        """Cleans raw OpenCritic review records, normalizes scores to 0-100, and strips emojis."""
+        if isinstance(df, pd.DataFrame):
+            if df.empty:
+                return pd.DataFrame()
+            records = df.to_dict(orient="records")
+        elif isinstance(df, list):
+            if not df:
+                return pd.DataFrame()
+            records = df
+        else:
+            return pd.DataFrame()
 
-        clean_df = pd.DataFrame()
-        clean_df["review_id"] = df.get("_id", df.index).astype(str)
-        clean_df["outlet_name"] = df.get("Outlet", {}).apply(
-            lambda x: x.get("name", "Unknown") if isinstance(x, dict) else "Unknown"
-        ) if "Outlet" in df.columns else df.get("outlet_name", "Unknown")
+        clean_records = []
+        for r in records:
+            rev_id = str(r.get("_id") or "")
+            outlet_info = r.get("Outlet") or {}
+            outlet_name = outlet_info.get("name") if isinstance(outlet_info, dict) else str(r.get("outlet_name") or "Unknown")
 
-        clean_df["critic_name"] = df.get("Authors", {}).apply(
-            lambda x: x[0].get("name", "Staff") if isinstance(x, list) and len(x) > 0 and isinstance(x[0], dict) else "Staff"
-        ) if "Authors" in df.columns else df.get("critic_name", "Staff")
+            # Critic author: check Authors list, then alias, then fallback
+            authors = r.get("Authors")
+            if isinstance(authors, list) and len(authors) > 0 and isinstance(authors[0], dict) and authors[0].get("name"):
+                critic_name = authors[0].get("name")
+            elif r.get("alias"):
+                critic_name = str(r.get("alias"))
+            else:
+                critic_name = "Staff"
 
-        clean_df["score_raw"] = df.get("score", "").astype(str)
-        clean_df["score_normalized"] = clean_df["score_raw"].apply(normalize_critic_score)
-        clean_df["review_date"] = pd.to_datetime(df.get("publishedDate", df.get("review_date", None))).dt.date
-        clean_df["platform"] = df.get("platform", "Multiplatform")
-        clean_df["url"] = df.get("externalUrl", "")
+            # Score and format normalization
+            fmt_info = r.get("ScoreFormat") or {}
+            fmt_name = fmt_info.get("name") if isinstance(fmt_info, dict) else None
+            raw_score = r.get("score")
+            norm_score = normalize_critic_score(raw_score, format_name=fmt_name)
 
-        # Deduplicate
+            # Publication date
+            raw_date = r.get("publishedDate") or r.get("review_date")
+            clean_date = format_review_date(raw_date)
+            year_month = clean_date[:7] if clean_date else None
+
+            # Platform string
+            plat_list = r.get("Platforms")
+            if isinstance(plat_list, list) and len(plat_list) > 0:
+                p_names = [
+                    p.get("shortName") or p.get("name")
+                    for p in plat_list
+                    if isinstance(p, dict) and (p.get("shortName") or p.get("name"))
+                ]
+                platform = ", ".join(p_names) if p_names else "Multiplatform"
+            else:
+                platform = "Multiplatform"
+
+            # Snippet & Title cleaned of emojis
+            snip_val = r.get("snippet")
+            clean_snippet = strip_emojis(str(snip_val)) if snip_val is not None and not pd.isna(snip_val) else ""
+            title_val = r.get("title")
+            clean_title = strip_emojis(str(title_val)) if title_val is not None and not pd.isna(title_val) else ""
+
+            clean_records.append({
+                "review_id": rev_id,
+                "outlet_name": outlet_name,
+                "critic_name": critic_name,
+                "score_raw": str(raw_score) if raw_score is not None else "",
+                "score_format": fmt_name or "",
+                "score_normalized": norm_score,
+                "review_date": clean_date,
+                "year_month": year_month,
+                "platform": platform,
+                "review_snippet": clean_snippet,
+                "title": clean_title,
+                "url": r.get("externalUrl") or "",
+                "language": r.get("language") or "en",
+            })
+
+        clean_df = pd.DataFrame(clean_records)
         clean_df = clean_df.drop_duplicates(subset=["review_id"])
+        clean_df = clean_df.sort_values(by="review_date", ascending=True).reset_index(drop=True)
+        print(f"[Pipeline] OpenCritic data cleaned: {len(clean_df)} reviews normalized (valid scores: {clean_df['score_normalized'].notna().sum()}).")
         return clean_df
 
     def save_processed(
@@ -184,11 +238,11 @@ class ReviewDataPipeline:
         """Saves clean dataframes to Parquet and CSV files for easy Python analysis."""
         if steam_df is not None and not steam_df.empty:
             steam_df.to_parquet(CLEAN_STEAM_FILE, index=False)
-            print(f"[Pipeline] Saved {len(steam_df)} clean Steam reviews to {CLEAN_STEAM_FILE.name}")
+            print(f"[Pipeline] Saved {len(steam_df):,} clean Steam reviews to {CLEAN_STEAM_FILE.name}")
 
         if critic_df is not None and not critic_df.empty:
             critic_df.to_parquet(CLEAN_CRITIC_FILE, index=False)
-            print(f"[Pipeline] Saved {len(critic_df)} clean Critic reviews to {CLEAN_CRITIC_FILE.name}")
+            print(f"[Pipeline] Saved {len(critic_df):,} clean Critic reviews to {CLEAN_CRITIC_FILE.name}")
 
         if aggregated_df is not None and not aggregated_df.empty:
             aggregated_df.to_csv(AGGREGATED_TIMELINE_CSV, index=False)
@@ -277,7 +331,47 @@ class ReviewDataPipeline:
         self.save_processed(steam_df=clean_df)
         return clean_df
 
+    def run_critic_pipeline(self) -> pd.DataFrame:
+        """Loads raw OpenCritic JSON, cleans, normalizes, and saves to Parquet."""
+        print("[Pipeline] Running OpenCritic cleaning pipeline...")
+        raw_critic_df = self.load_raw_critic_reviews()
+        if raw_critic_df.empty:
+            print("[Pipeline] No raw critic reviews found in data/raw/.")
+            return pd.DataFrame()
+
+        clean_critic_df = self.clean_critic_data(raw_critic_df)
+        self.save_processed(critic_df=clean_critic_df)
+        return clean_critic_df
+
+    def run_aggregation_pipeline(
+        self,
+        steam_df: Optional[pd.DataFrame] = None,
+        critic_df: Optional[pd.DataFrame] = None,
+    ) -> pd.DataFrame:
+        """Aggregates Steam and Critic datasets into a unified timeline and saves CSV."""
+        print("[Pipeline] Generating unified Player vs. Critic timeline aggregation...")
+        if steam_df is None and CLEAN_STEAM_FILE.exists():
+            print(f"[Pipeline] Loading existing clean Steam reviews from {CLEAN_STEAM_FILE.name}...")
+            steam_df = pd.read_parquet(CLEAN_STEAM_FILE)
+        elif steam_df is None:
+            steam_df = self.run_steam_pipeline()
+
+        if critic_df is None and CLEAN_CRITIC_FILE.exists():
+            print(f"[Pipeline] Loading existing clean Critic reviews from {CLEAN_CRITIC_FILE.name}...")
+            critic_df = pd.read_parquet(CLEAN_CRITIC_FILE)
+        elif critic_df is None:
+            critic_df = self.run_critic_pipeline()
+
+        aggregated_df = aggregate_monthly(steam_df=steam_df, critic_df=critic_df)
+        self.save_processed(aggregated_df=aggregated_df)
+        return aggregated_df
+
+    def run_full_pipeline(self) -> None:
+        """Executes full cleaning and aggregation workflow."""
+        critic_df = self.run_critic_pipeline()
+        self.run_aggregation_pipeline(critic_df=critic_df)
+
 
 if __name__ == "__main__":
     pipeline = ReviewDataPipeline()
-    pipeline.run_steam_pipeline()
+    pipeline.run_full_pipeline()

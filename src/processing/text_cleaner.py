@@ -33,10 +33,13 @@ def strip_emojis(text: Optional[str]) -> str:
     
     Also normalizes extra whitespace and cleans non-printable characters.
     """
-    if not text:
+    if text is None or not isinstance(text, str):
+        return ""
+    text_str = text.strip()
+    if not text_str or text_str.lower() in ("nan", "none", "null"):
         return ""
     # Strip emojis and pictographs
-    cleaned = EMOJI_PATTERN.sub("", text)
+    cleaned = EMOJI_PATTERN.sub("", text_str)
     # Collapse multiple whitespace characters/tabs into single space
     cleaned = re.sub(r"[ \t]+", " ", cleaned)
     # Normalize excessive newlines

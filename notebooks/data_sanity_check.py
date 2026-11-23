@@ -3,6 +3,7 @@
 # 
 # Use this notebook to inspect raw and processed review data, verify score distributions,
 # detect corrupted rows, and visualize monthly trends and playtime distributions.
+# Compares 562k+ Steam Player Reviews against 141 OpenCritic Professional Critic Reviews.
 
 # %%
 import sys
@@ -21,94 +22,54 @@ from config import (
     RAW_DATA_DIR,
 )
 from src.processing.pipeline import ReviewDataPipeline
+from src.visualization.plot_trends import generate_comparison_plot
 
-print(f"Data directory: {RAW_DATA_DIR.parent}")
+print(f"Project directory: {PROJECT_ROOT}")
 pipeline = ReviewDataPipeline()
 
 # %% [markdown]
-# ## 1. Load Processed Clean Data
-# Read the cleaned Parquet file directly from `data/processed/`.
-# If it doesn't exist yet, the pipeline processes the raw data.
+# ## 1. Load Processed Clean Steam Player Data
+# Read the cleaned Parquet file directly from `data/processed/clean_steam_reviews.parquet`.
 
 # %%
 if CLEAN_STEAM_FILE.exists():
-    print(f"Loading cleaned data from: {CLEAN_STEAM_FILE.name}")
-    df = pd.read_parquet(CLEAN_STEAM_FILE)
+    print(f"Loading cleaned Steam data from: {CLEAN_STEAM_FILE.name}")
+    df_steam = pd.read_parquet(CLEAN_STEAM_FILE)
 else:
-    print("Processed file not found. Running cleaning pipeline on raw data...")
-    df = pipeline.run_steam_pipeline()
+    print("Processed Steam file not found. Running cleaning pipeline on raw data...")
+    df_steam = pipeline.run_steam_pipeline()
 
-print(f"Total Clean Records: {len(df):,}")
-print(f"Date Range: {df['review_date'].min()} to {df['review_date'].max()}")
-df.head(3)
+print(f"Total Clean Steam Reviews: {len(df_steam):,}")
+print(f"Date Range: {df_steam['review_date'].min()} to {df_steam['review_date'].max()}")
+df_steam.head(3)
 
 # %% [markdown]
-# ## 2. Summary Statistics & Sentiment Overview
+# ## 2. Steam Player Sentiment Overview
 # Check overall positive recommendation rate and playtime distribution.
 
 # %%
-total_reviews = len(df)
-positive_count = df["voted_up"].sum()
-negative_count = total_reviews - positive_count
-approval_rate = (positive_count / total_reviews) * 100
+total_player_reviews = len(df_steam)
+positive_count = df_steam["voted_up"].sum()
+negative_count = total_player_reviews - positive_count
+approval_rate = (positive_count / total_player_reviews) * 100
 
-print(f"=== OVERALL SENTIMENT ===")
-print(f"Total Clean Reviews: {total_reviews:,}")
+print(f"=== STEAM PLAYER SENTIMENT ===")
+print(f"Total Clean Reviews: {total_player_reviews:,}")
 print(f"Positive (Recommended):     {positive_count:,} ({approval_rate:.1f}%)")
 print(f"Negative (Not Recommended): {negative_count:,} ({100 - approval_rate:.1f}%)")
 print("\n=== PLAYTIME STATS (HOURS AT REVIEW) ===")
-print(df["playtime_at_review_hours"].describe())
+print(df_steam["playtime_at_review_hours"].describe())
 
 # %% [markdown]
-# ## 3. Monthly Sentiment Trend & Volume Table
-# Aggregate reviews by month to calculate approval percentage and volume.
-
-# %%
-df["review_date"] = pd.to_datetime(df["review_date"])
-df["year_month"] = df["review_date"].dt.to_period("M").astype(str)
-
-monthly = df.groupby("year_month").agg(
-    total_reviews=("review_id", "count"),
-    positive_reviews=("voted_up", "sum"),
-    avg_playtime_hours=("playtime_at_review_hours", "mean")
-).reset_index()
-
-monthly["negative_reviews"] = monthly["total_reviews"] - monthly["positive_reviews"]
-monthly["approval_pct"] = (monthly["positive_reviews"] / monthly["total_reviews"]) * 100
-monthly["avg_playtime_hours"] = monthly["avg_playtime_hours"].round(1)
-monthly["approval_pct"] = monthly["approval_pct"].round(1)
-
-print("\n--- MONTHLY SENTIMENT BREAKDOWN ---")
-print(monthly.to_string(index=False))
-
-# %% [markdown]
-# ## 4. In-Terminal / Notebook Visual Graph: Monthly Trend
-# Horizontal bar visualizer for monthly approval % and review volume.
-
-# %%
-print("=" * 70)
-print("GTA 5 MONTHLY PLAYER APPROVAL RATE (%) OVER TIME")
-print("=" * 70)
-for _, row in monthly.iterrows():
-    pct = row["approval_pct"]
-    bar_len = int(pct / 2.5)  # 100% -> 40 chars
-    bar = "█" * bar_len + "░" * (40 - bar_len)
-    
-    # Highlight anomaly (July dip)
-    flag = " ⚠️ DIP" if pct < 30 else ""
-    print(f"{row['year_month']} | {bar} | {pct:5.1f}% ({row['total_reviews']:3d} reviews){flag}")
-print("=" * 70)
-
-# %% [markdown]
-# ## 5. Playtime vs. Sentiment Analysis
+# ## 3. Playtime vs. Sentiment Analysis
 # Does player satisfaction decrease as total playtime in Los Santos increases?
 
 # %%
 bins = [0, 10, 50, 100, 500, 100000]
 labels = ["< 10 hrs (New)", "10-50 hrs", "50-100 hrs", "100-500 hrs", "500+ hrs (Veterans)"]
-df["playtime_bracket"] = pd.cut(df["playtime_at_review_hours"], bins=bins, labels=labels)
+df_steam["playtime_bracket"] = pd.cut(df_steam["playtime_at_review_hours"], bins=bins, labels=labels)
 
-bracket_stats = df.groupby("playtime_bracket", observed=False).agg(
+bracket_stats = df_steam.groupby("playtime_bracket", observed=False).agg(
     review_count=("review_id", "count"),
     positive_count=("voted_up", "sum"),
 ).reset_index()
@@ -122,15 +83,76 @@ for _, row in bracket_stats.iterrows():
     pct = row["approval_pct"]
     bar_len = int(pct / 2.5)
     bar = "█" * bar_len + "░" * (40 - bar_len)
-    print(f"{row['playtime_bracket']:20s} | {bar} | {pct:5.1f}% ({row['review_count']:3d} reviews)")
+    print(f"{row['playtime_bracket']:20s} | {bar} | {pct:5.1f}% ({row['review_count']:,} reviews)")
 print("=" * 70)
 
 # %% [markdown]
-# ## 6. Inspect Sample Reviews (After Emoji Stripping)
+# ## 4. Load Processed Clean OpenCritic Reviews
+# Read cleaned professional critic reviews from `data/processed/clean_critic_reviews.parquet`.
 
 # %%
-print("\n--- SAMPLE CLEANED REVIEWS ---")
-for i, row in df.sample(min(5, len(df)), random_state=42).iterrows():
-    status = "👍 RECOMMENDED" if row["voted_up"] else "👎 NOT RECOMMENDED"
-    print(f"\n[{status}] Playtime: {row['playtime_at_review_hours']:.1f} hrs | Date: {row['review_date'].strftime('%Y-%m-%d')}")
-    print(f"Review: {row['review_text'][:120]}...")
+if CLEAN_CRITIC_FILE.exists():
+    print(f"Loading cleaned Critic data from: {CLEAN_CRITIC_FILE.name}")
+    df_critic = pd.read_parquet(CLEAN_CRITIC_FILE)
+else:
+    print("Processed Critic file not found. Running cleaning pipeline on raw critic data...")
+    df_critic = pipeline.run_critic_pipeline()
+
+print(f"Total Critic Reviews: {len(df_critic)}")
+print(f"Scored Critic Reviews: {df_critic['score_normalized'].notna().sum()}")
+print(f"Date Range: {df_critic['review_date'].min()} to {df_critic['review_date'].max()}")
+print("\n=== CRITIC SCORE SUMMARY (0–100 SCALE) ===")
+print(df_critic["score_normalized"].describe())
+
+# %% [markdown]
+# ## 5. Top Critic Outlets & Sample Reviews
+# Inspect high-profile publications and cleaned snippet texts.
+
+# %%
+print("\n=== TOP OUTLETS BY REVIEW COUNT ===")
+print(df_critic["outlet_name"].value_counts().head(10))
+
+print("\n=== SAMPLE CLEANED CRITIC REVIEWS ===")
+sample_critics = df_critic.dropna(subset=["score_normalized"]).sample(min(5, len(df_critic)), random_state=42)
+for _, row in sample_critics.iterrows():
+    print(f"[{row['outlet_name']}] {row['critic_name']} | Score: {row['score_normalized']:.0f}/100 | Date: {row['review_date']} | Platform: {row['platform']}")
+    if row['review_snippet']:
+        print(f"  Snippet: \"{row['review_snippet'][:140]}\"")
+    print()
+
+# %% [markdown]
+# ## 6. Unified Monthly Timeline: Critics vs. Players
+# Load `aggregated_rating_timeline.csv` and inspect milestone comparison periods.
+
+# %%
+if AGGREGATED_TIMELINE_CSV.exists():
+    df_timeline = pd.read_csv(AGGREGATED_TIMELINE_CSV)
+else:
+    df_timeline = pipeline.run_aggregation_pipeline(steam_df=df_steam, critic_df=df_critic)
+
+print(f"Total Monthly Periods: {len(df_timeline)}")
+print(f"Timeline Range: {df_timeline['year_month'].min()} to {df_timeline['year_month'].max()}")
+
+print("\n=== KEY MILESTONE COMPARISON TABLE ===")
+has_event = df_timeline["notable_event"].fillna("").str.strip() != ""
+milestones = df_timeline[has_event][
+    [
+        "year_month",
+        "notable_event",
+        "player_reviews_count",
+        "player_positive_pct",
+        "player_rolling_pct",
+        "critic_reviews_count",
+        "critic_avg_score",
+        "critic_cumulative_avg",
+    ]
+]
+print(milestones.to_string(index=False))
+
+# %% [markdown]
+# ## 7. Interactive Timeline Plot
+# Generate and open the interactive Plotly dual-axis visualization.
+
+# %%
+plot_file = generate_comparison_plot(df_timeline)
+print(f"\nInteractive visualization available at: {plot_file}")
