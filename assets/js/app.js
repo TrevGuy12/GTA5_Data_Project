@@ -1,10 +1,9 @@
 /**
  * GTA V: Critics vs. Players Timeline Web App
- * Interactive Chart.js & UI Controller
+ * Interactive Chart.js Controller with Dynamic Year/Month Zoom & Scrubber
  */
 
 document.addEventListener("DOMContentLoaded", () => {
-  // Ensure data exists
   if (!window.GTA_DATA) {
     console.error("GTA_DATA not loaded");
     return;
@@ -15,17 +14,19 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeTimeline = [...fullTimeline];
   let chart = null;
 
-  // State
-  let currentRange = "all";
+  // View state
   let showRolling = true;
   let showRaw = true;
   let showCriticScore = true;
   let showCriticBench = true;
   let showVolume = true;
-  let activeMilestoneIndex = null;
 
   // DOM Elements
   const ctx = document.getElementById("timelineChart").getContext("2d");
+  const zoomYearSelect = document.getElementById("zoom-year");
+  const zoomMonthSelect = document.getElementById("zoom-month");
+  const btnResetZoom = document.getElementById("btn-reset-zoom");
+
   const inspectorMonth = document.getElementById("inspector-month");
   const inspectorTitle = document.getElementById("inspector-title");
   const inspectorDesc = document.getElementById("inspector-desc");
@@ -35,27 +36,134 @@ document.addEventListener("DOMContentLoaded", () => {
   const valCriticScore = document.getElementById("val-critic-score");
   const valCriticCount = document.getElementById("val-critic-count");
 
-  // Helper to parse dates
-  function filterByEra(era) {
-    currentRange = era;
-    if (era === "all") {
-      activeTimeline = [...fullTimeline];
-    } else if (era === "launch") {
-      activeTimeline = fullTimeline.filter(d => d.yr >= 2013 && d.yr <= 2016);
-    } else if (era === "golden") {
-      activeTimeline = fullTimeline.filter(d => d.yr >= 2017 && d.yr <= 2020);
-    } else if (era === "modern") {
-      activeTimeline = fullTimeline.filter(d => d.yr >= 2021);
+  const monthNames = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+
+  // Dynamically populate the Month / Range dropdown based on selected year
+  function populateMonthDropdown(selectedYear) {
+    zoomMonthSelect.innerHTML = "";
+
+    if (selectedYear === "all") {
+      zoomMonthSelect.innerHTML = `
+        <option value="all">Full 13-Year Timeline (All Months)</option>
+        <option value="launch">Launch Era ('13–'16)</option>
+        <option value="golden">Golden Era ('17–'20)</option>
+        <option value="modern">Modern Era ('21–'26)</option>
+        <optgroup label="Key Milestone Months">
+          <option value="2013-09">Sep 2013: Original Console Launch</option>
+          <option value="2014-11">Nov 2014: PS4/XB1 Next-Gen</option>
+          <option value="2015-04">Apr 2015: Steam PC Launch</option>
+          <option value="2017-06">Jun 2017: OpenIV Cease & Desist (19%)</option>
+          <option value="2017-12">Dec 2017: The Doomsday Heist</option>
+          <option value="2019-07">Jul 2019: The Diamond Casino</option>
+          <option value="2020-05">May 2020: Epic Games Free Surge (84k)</option>
+          <option value="2020-12">Dec 2020: The Cayo Perico Heist</option>
+          <option value="2022-03">Mar 2022: PS5/XSX Expanded Edition</option>
+          <option value="2023-12">Dec 2023: GTA VI Official Trailer</option>
+        </optgroup>
+      `;
+    } else {
+      const yrNum = parseInt(selectedYear, 10);
+      const yearRecords = fullTimeline.filter(d => d.yr === yrNum);
+
+      let html = `
+        <option value="all">Entire Year ${selectedYear} (All Months)</option>
+        <optgroup label="Quarterly Views">
+          <option value="q1">Q1 (Jan – Mar ${selectedYear})</option>
+          <option value="q2">Q2 (Apr – Jun ${selectedYear})</option>
+          <option value="q3">Q3 (Jul – Sep ${selectedYear})</option>
+          <option value="q4">Q4 (Oct – Dec ${selectedYear})</option>
+        </optgroup>
+        <optgroup label="Specific Months (${selectedYear})">
+      `;
+
+      yearRecords.forEach(d => {
+        const mNum = parseInt(d.m.split("-")[1], 10);
+        const mName = monthNames[mNum - 1];
+        const eventSuffix = d.event ? ` — ★ ${d.event}` : "";
+        html += `<option value="${d.m}">${mName} (${d.m})${eventSuffix}</option>`;
+      });
+
+      html += `</optgroup>`;
+      zoomMonthSelect.innerHTML = html;
     }
-    updateChart();
-    updateMilestoneButtons();
   }
 
-  // Create chart datasets
+  // Apply Year and Month / Range filtering to the timeline
+  function applyZoomFilter(preferFocusDate = null) {
+    const selectedYear = zoomYearSelect.value;
+    const selectedMonth = zoomMonthSelect.value;
+    let focusDate = preferFocusDate;
+
+    if (selectedYear === "all") {
+      if (selectedMonth === "all") {
+        activeTimeline = [...fullTimeline];
+      } else if (selectedMonth === "launch") {
+        activeTimeline = fullTimeline.filter(d => d.yr >= 2013 && d.yr <= 2016);
+      } else if (selectedMonth === "golden") {
+        activeTimeline = fullTimeline.filter(d => d.yr >= 2017 && d.yr <= 2020);
+      } else if (selectedMonth === "modern") {
+        activeTimeline = fullTimeline.filter(d => d.yr >= 2021);
+      } else if (selectedMonth.includes("-")) {
+        // A specific milestone month chosen from optgroup (e.g. 2017-06)
+        // Provide contextual 5-month window around the event
+        focusDate = selectedMonth;
+        const targetIdx = fullTimeline.findIndex(d => d.m === selectedMonth);
+        if (targetIdx !== -1) {
+          const start = Math.max(0, targetIdx - 3);
+          const end = Math.min(fullTimeline.length, targetIdx + 4);
+          activeTimeline = fullTimeline.slice(start, end);
+        }
+      }
+    } else {
+      const yrNum = parseInt(selectedYear, 10);
+      const yearRecords = fullTimeline.filter(d => d.yr === yrNum);
+
+      if (selectedMonth === "all") {
+        activeTimeline = yearRecords;
+      } else if (selectedMonth === "q1") {
+        activeTimeline = yearRecords.filter(d => ["01", "02", "03"].includes(d.m.split("-")[1]));
+      } else if (selectedMonth === "q2") {
+        activeTimeline = yearRecords.filter(d => ["04", "05", "06"].includes(d.m.split("-")[1]));
+      } else if (selectedMonth === "q3") {
+        activeTimeline = yearRecords.filter(d => ["07", "08", "09"].includes(d.m.split("-")[1]));
+      } else if (selectedMonth === "q4") {
+        activeTimeline = yearRecords.filter(d => ["10", "11", "12"].includes(d.m.split("-")[1]));
+      } else if (selectedMonth.includes("-")) {
+        // Specific individual month selected (e.g. 2017-06)
+        // Show 5-month window centered on this month for a clear line trajectory
+        focusDate = selectedMonth;
+        const targetIdx = fullTimeline.findIndex(d => d.m === selectedMonth);
+        if (targetIdx !== -1) {
+          const start = Math.max(0, targetIdx - 2);
+          const end = Math.min(fullTimeline.length, targetIdx + 3);
+          activeTimeline = fullTimeline.slice(start, end);
+        }
+      }
+    }
+
+    updateChart();
+
+    // Focus inspector on target month or center month
+    if (focusDate) {
+      const idx = activeTimeline.findIndex(d => d.m === focusDate);
+      if (idx !== -1) {
+        updateInspectorWithIndex(idx);
+      }
+    } else if (activeTimeline.length > 0) {
+      const midIdx = Math.floor(activeTimeline.length / 2);
+      updateInspectorWithIndex(midIdx);
+    }
+  }
+
+  // Create datasets with dynamic point radii based on zoom level
   function getDatasets() {
     const labels = activeTimeline.map(d => d.m);
+    const isZoomedIn = activeTimeline.length <= 15;
 
-    // 1. Player Rolling Avg (Cyan / Blue Gradient)
+    // 1. Player Rolling Avg
     const playerRollingData = activeTimeline.map(d => d.p_roll);
 
     // 2. Player Monthly Raw %
@@ -64,7 +172,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 3. Critic Cumulative Benchmark
     const criticBenchData = activeTimeline.map(d => d.c_cum);
 
-    // 4. Critic Monthly Individual Scores (scattered dots)
+    // 4. Critic Monthly Individual Scores
     const criticScoreData = activeTimeline.map(d => (d.c_cnt > 0 ? d.c_avg : null));
 
     // 5. Monthly Volume (Bars)
@@ -79,11 +187,11 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Player Review Volume",
         data: volumeData,
         yAxisID: "yVolume",
-        backgroundColor: "rgba(59, 130, 246, 0.15)",
-        hoverBackgroundColor: "rgba(59, 130, 246, 0.4)",
-        borderRadius: 2,
+        backgroundColor: "rgba(59, 130, 246, 0.18)",
+        hoverBackgroundColor: "rgba(59, 130, 246, 0.45)",
+        borderRadius: isZoomedIn ? 4 : 2,
         order: 5,
-        barPercentage: 0.8,
+        barPercentage: isZoomedIn ? 0.6 : 0.8,
       });
     }
 
@@ -116,8 +224,11 @@ document.addEventListener("DOMContentLoaded", () => {
         pointBackgroundColor: "#f59e0b",
         pointBorderColor: "#78350f",
         pointBorderWidth: 1.5,
-        pointRadius: activeTimeline.map(d => (d.c_cnt > 0 ? (d.c_cnt > 10 ? 7 : 5) : 0)),
-        pointHoverRadius: 9,
+        pointRadius: activeTimeline.map(d => {
+          if (d.c_cnt === 0) return 0;
+          return isZoomedIn ? 8 : (d.c_cnt > 10 ? 7 : 5);
+        }),
+        pointHoverRadius: 10,
         pointStyle: "rectRot",
         showLine: false,
         order: 1,
@@ -131,10 +242,10 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Player Monthly Raw %",
         data: playerRawData,
         yAxisID: "yScore",
-        borderColor: "rgba(96, 165, 250, 0.4)",
-        borderWidth: 1.5,
-        pointRadius: 1.5,
-        pointHoverRadius: 5,
+        borderColor: "rgba(96, 165, 250, 0.45)",
+        borderWidth: isZoomedIn ? 2 : 1.5,
+        pointRadius: activeTimeline.map(() => (isZoomedIn ? 4 : 1.5)),
+        pointHoverRadius: 7,
         pointBackgroundColor: "#60a5fa",
         tension: 0.15,
         order: 4,
@@ -149,16 +260,19 @@ document.addEventListener("DOMContentLoaded", () => {
         data: playerRollingData,
         yAxisID: "yScore",
         borderColor: "#38bdf8",
-        borderWidth: 3,
-        pointRadius: activeTimeline.map(d => (d.event ? 5 : 0)),
+        borderWidth: isZoomedIn ? 3.5 : 3,
+        pointRadius: activeTimeline.map(d => {
+          if (isZoomedIn) return 5;
+          return d.event ? 5 : 0;
+        }),
         pointBackgroundColor: activeTimeline.map(d => {
           if (d.m === "2017-06") return "#ef4444";
           if (d.m === "2020-05") return "#06b6d4";
-          return d.event ? "#38bdf8" : "transparent";
+          return d.event ? "#38bdf8" : "#0284c7";
         }),
         pointBorderColor: "#0f172a",
         pointBorderWidth: 2,
-        pointHoverRadius: 8,
+        pointHoverRadius: 9,
         tension: 0.25,
         order: 2,
       });
@@ -176,19 +290,19 @@ document.addEventListener("DOMContentLoaded", () => {
       options: {
         responsive: true,
         maintainAspectRatio: false,
-        animation: { duration: 600 },
+        animation: { duration: 500 },
         interaction: {
           mode: "index",
           intersect: false,
         },
         plugins: {
           legend: {
-            display: false, // Custom HTML legend used
+            display: false,
           },
           tooltip: {
-            enabled: false, // Using custom rich DOM inspector
+            enabled: false,
             external: (context) => {
-              const { chart, tooltip } = context;
+              const { tooltip } = context;
               if (tooltip.opacity === 0) return;
               const idx = tooltip.dataPoints[0].dataIndex;
               updateInspectorWithIndex(idx);
@@ -198,19 +312,43 @@ document.addEventListener("DOMContentLoaded", () => {
         scales: {
           x: {
             grid: {
-              color: "rgba(255, 255, 255, 0.04)",
+              color: "rgba(255, 255, 255, 0.05)",
               drawBorder: false,
             },
             ticks: {
               color: "#94a3b8",
               font: { family: "monospace", size: 11 },
               maxRotation: 0,
-              autoSkip: true,
-              maxTicksLimit: 14,
+              autoSkip: false,
               callback: function(val, index) {
                 const label = this.getLabelForValue(val);
-                if (label && (label.endsWith("-01") || index === 0 || index === activeTimeline.length - 1)) {
-                  return "'" + label.slice(2, 4);
+                if (!label) return "";
+
+                const count = activeTimeline.length;
+                const [yr, mo] = label.split("-");
+                const mShort = monthNames[parseInt(mo, 10) - 1].slice(0, 3);
+
+                // Zoomed in (<= 15 months): label every single month!
+                if (count <= 15) {
+                  return `${mShort} '${yr.slice(2)}`;
+                }
+                // Moderate zoom (16 - 36 months): label odd months
+                if (count <= 36) {
+                  if (parseInt(mo, 10) % 2 === 1 || index === 0 || index === count - 1) {
+                    return `${mShort} '${yr.slice(2)}`;
+                  }
+                  return "";
+                }
+                // Era zoom (37 - 60 months): label quarters
+                if (count <= 60) {
+                  if (["01", "04", "07", "10"].includes(mo)) {
+                    return `${mShort} '${yr.slice(2)}`;
+                  }
+                  return "";
+                }
+                // Full timeline (159 months): label January of each year
+                if (label.endsWith("-01") || index === 0 || index === count - 1) {
+                  return `'${yr.slice(2)}`;
                 }
                 return "";
               },
@@ -222,7 +360,7 @@ document.addEventListener("DOMContentLoaded", () => {
             min: 0,
             max: 105,
             grid: {
-              color: "rgba(255, 255, 255, 0.05)",
+              color: "rgba(255, 255, 255, 0.06)",
             },
             ticks: {
               color: "#94a3b8",
@@ -313,28 +451,27 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // Focus on specific milestone from button
+  // Focus on specific milestone from pill / button
   window.jumpToMilestone = function(dateStr) {
-    // If not in current range, switch to all
-    if (currentRange !== "all") {
-      filterByEra("all");
-      document.querySelectorAll(".era-btn").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.era === "all");
-      });
+    const [yrStr] = dateStr.split("-");
+
+    // Sync dropdowns to the milestone's year and month
+    zoomYearSelect.value = yrStr;
+    populateMonthDropdown(yrStr);
+    zoomMonthSelect.value = dateStr;
+
+    applyZoomFilter(dateStr);
+
+    // Scroll chart container into view if on mobile
+    const chartCard = document.getElementById("chart-card");
+    if (chartCard && window.innerWidth < 768) {
+      chartCard.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
-    const idx = activeTimeline.findIndex(d => d.m === dateStr);
-    if (idx !== -1) {
-      updateInspectorWithIndex(idx);
-
-      // Scroll chart container into view if on mobile
-      const chartCard = document.getElementById("chart-card");
-      if (chartCard && window.innerWidth < 768) {
-        chartCard.scrollIntoView({ behavior: "smooth", block: "center" });
-      }
-
-      // Highlight point in chart
-      if (chart) {
+    // Highlight point in chart
+    if (chart) {
+      const idx = activeTimeline.findIndex(d => d.m === dateStr);
+      if (idx !== -1) {
         chart.setActiveElements([
           { datasetIndex: 0, index: idx },
           { datasetIndex: showRolling ? 1 : 0, index: idx },
@@ -344,15 +481,21 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   };
 
-  // Wire Era Preset Buttons
-  document.querySelectorAll(".era-btn").forEach(btn => {
-    btn.addEventListener("click", () => {
-      document.querySelectorAll(".era-btn").forEach(b => b.classList.remove("bg-blue-600", "text-white"));
-      document.querySelectorAll(".era-btn").forEach(b => b.classList.add("text-slate-400", "hover:text-white"));
-      btn.classList.remove("text-slate-400", "hover:text-white");
-      btn.classList.add("bg-blue-600", "text-white");
-      filterByEra(btn.dataset.era);
-    });
+  // Wire Dropdown Listeners
+  zoomYearSelect.addEventListener("change", (e) => {
+    const selectedYear = e.target.value;
+    populateMonthDropdown(selectedYear);
+    applyZoomFilter();
+  });
+
+  zoomMonthSelect.addEventListener("change", () => {
+    applyZoomFilter();
+  });
+
+  btnResetZoom.addEventListener("click", () => {
+    zoomYearSelect.value = "all";
+    populateMonthDropdown("all");
+    applyZoomFilter();
   });
 
   // Wire Series Toggles
@@ -393,10 +536,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  function updateMilestoneButtons() {
-    // Keep UI synced
-  }
-
   // Populate Playtime Bars
   const playtimeContainer = document.getElementById("playtime-bars");
   if (playtimeContainer && data.playtime_distribution) {
@@ -418,7 +557,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Populate Top Outlets Table
   const outletsContainer = document.getElementById("outlets-table");
   if (outletsContainer && data.top_outlets) {
-    outletsContainer.innerHTML = data.top_outlets.map((o, idx) => {
+    outletsContainer.innerHTML = data.top_outlets.map(o => {
       return `
         <tr class="border-b border-slate-800/60 hover:bg-slate-800/30 text-xs transition-colors">
           <td class="py-2.5 font-medium text-slate-200">${o.outlet_name}</td>
@@ -443,7 +582,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       return `
         <tr class="border-b border-slate-800 hover:bg-slate-800/40 text-xs transition-colors">
-          <td class="py-3 font-mono font-bold text-slate-300">${m.date}</td>
+          <td class="py-3 px-4 font-mono font-bold text-slate-300">${m.date}</td>
           <td class="py-3">
             <div class="font-semibold text-slate-100">${m.title}</div>
             <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${m.desc}</div>
@@ -454,9 +593,9 @@ document.addEventListener("DOMContentLoaded", () => {
           <td class="py-3 text-center font-mono font-bold text-amber-400">${m.critic_avg ? m.critic_avg + "/100" : (m.critic_cum ? "~" + m.critic_cum : "-")}</td>
           <td class="py-3 text-center font-mono font-bold ${isBomb ? 'text-red-400' : 'text-cyan-400'}">${m.player_pct ? m.player_pct + "%" : "Pre-PC"}</td>
           <td class="py-3 text-center font-mono text-slate-400">${m.player_vol ? m.player_vol.toLocaleString() : "-"}</td>
-          <td class="py-3 text-right">
+          <td class="py-3 px-4 text-right">
             <button onclick="jumpToMilestone('${m.date}')" class="px-2 py-1 rounded bg-blue-600/20 hover:bg-blue-600 border border-blue-500/30 hover:border-transparent text-blue-400 hover:text-white transition-all text-[11px] font-medium">
-              View
+              Zoom In
             </button>
           </td>
         </tr>
@@ -464,10 +603,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
   }
 
-  // Initialize
+  // Initialize dropdowns and chart
+  populateMonthDropdown("all");
   initChart();
 
-  // Set default inspector to 2017-06 (The iconic review bomb) or initial launch
+  // Set default inspector to 2017-06 (The iconic review bomb)
   const initialEventIdx = fullTimeline.findIndex(d => d.m === "2017-06");
   if (initialEventIdx !== -1) {
     updateInspectorWithIndex(initialEventIdx);

@@ -170,19 +170,46 @@
           </p>
         </div>
 
-        <!-- Controls: Time Range Presets -->
-        <div class="flex flex-wrap items-center gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800 text-xs">
-          <button data-era="all" class="era-btn px-3 py-1.5 rounded-lg bg-blue-600 text-white font-medium transition-all shadow-sm">
-            All (13 Yrs)
-          </button>
-          <button data-era="launch" class="era-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-medium transition-all">
-            Launch ('13–'16)
-          </button>
-          <button data-era="golden" class="era-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-medium transition-all">
-            Golden Era ('17–'20)
-          </button>
-          <button data-era="modern" class="era-btn px-3 py-1.5 rounded-lg text-slate-400 hover:text-white font-medium transition-all">
-            Modern ('21–'26)
+        <!-- Controls: Year & Month Dropdown Menus + Reset -->
+        <div class="flex flex-wrap items-center gap-2">
+          
+          <!-- Year Selector Dropdown -->
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-sm">
+            <label for="zoom-year" class="text-[10px] uppercase font-mono font-bold text-slate-400">Year:</label>
+            <select id="zoom-year" class="bg-transparent text-cyan-400 text-xs font-semibold focus:outline-none cursor-pointer pr-1">
+              <option value="all" class="bg-slate-900 text-slate-100 font-normal">All Years (2013–2026)</option>
+              <option value="2013" class="bg-slate-900 text-slate-100 font-normal">2013 (Console Launch)</option>
+              <option value="2014" class="bg-slate-900 text-slate-100 font-normal">2014 (PS4/XB1 Remaster)</option>
+              <option value="2015" class="bg-slate-900 text-slate-100 font-normal">2015 (PC Steam Launch)</option>
+              <option value="2016" class="bg-slate-900 text-slate-100 font-normal">2016 (VIP &amp; Bikers)</option>
+              <option value="2017" class="bg-slate-900 text-slate-100 font-normal">2017 (OpenIV Review Bomb)</option>
+              <option value="2018" class="bg-slate-900 text-slate-100 font-normal">2018 (After Hours)</option>
+              <option value="2019" class="bg-slate-900 text-slate-100 font-normal">2019 (Diamond Casino)</option>
+              <option value="2020" class="bg-slate-900 text-slate-100 font-normal">2020 (Epic 84k Surge)</option>
+              <option value="2021" class="bg-slate-900 text-slate-100 font-normal">2021 (The Contract)</option>
+              <option value="2022" class="bg-slate-900 text-slate-100 font-normal">2022 (PS5/XSX Expanded)</option>
+              <option value="2023" class="bg-slate-900 text-slate-100 font-normal">2023 (GTA VI Reveal)</option>
+              <option value="2024" class="bg-slate-900 text-slate-100 font-normal">2024 (Modern Era)</option>
+              <option value="2025" class="bg-slate-900 text-slate-100 font-normal">2025 (Modern Era)</option>
+              <option value="2026" class="bg-slate-900 text-slate-100 font-normal">2026 (Present Day)</option>
+            </select>
+          </div>
+
+          <!-- Month / Range Selector Dropdown -->
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-sm">
+            <label for="zoom-month" class="text-[10px] uppercase font-mono font-bold text-slate-400">Month / Range:</label>
+            <select id="zoom-month" class="bg-transparent text-amber-400 text-xs font-semibold focus:outline-none cursor-pointer pr-1">
+              <option value="all" class="bg-slate-900 text-slate-100 font-normal">Full 13-Year Timeline</option>
+              <option value="launch" class="bg-slate-900 text-slate-100 font-normal">Launch Era ('13–'16)</option>
+              <option value="golden" class="bg-slate-900 text-slate-100 font-normal">Golden Era ('17–'20)</option>
+              <option value="modern" class="bg-slate-900 text-slate-100 font-normal">Modern Era ('21–'26)</option>
+            </select>
+          </div>
+
+          <!-- Reset Zoom Button -->
+          <button id="btn-reset-zoom" title="Reset Zoom to All 13 Years" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-all text-xs font-medium">
+            <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+            <span class="hidden sm:inline">Reset</span>
           </button>
         </div>
       </div>
