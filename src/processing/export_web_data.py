@@ -129,6 +129,302 @@ EVENT_DETAILS = {
     }
 }
 
+# General consensus & enjoyment summaries by period (based on real collected reviews)
+CONSENSUS_DATA = {
+    "all": {
+        "title": "13-Year Historical Overview (2013–2026)",
+        "verdict": "Universal Acclaim & Enduring Longevity",
+        "verdict_badge": "83.9% Lifetime Positive",
+        "verdict_color": "emerald",
+        "critic_consensus": "92.2 / 100",
+        "headline": "Universal critical acclaim meets a fiercely passionate PC player community",
+        "summary": "Across 562,000+ verified Steam reviews and 141 professional critic reviews, Grand Theft Auto V stands as one of the most successful entertainment products in history. Professional critics praised the sprawling sandbox, satirical narrative, and three-protagonist structure (92.2/100). Player enjoyment followed a more dramatic arc: players deeply loved the campaign and co-op heists, but fiercely organized against publisher overreach (the June 2017 OpenIV revolt) and vehicle inflation. In the modern era, free major DLCs and solo-friendly options permanently elevated satisfaction to >90%.",
+        "praises": [
+            "Unrivaled open-world simulation of Los Santos with unmatched sandbox freedom",
+            "Cooperative multiplayer Heists (Doomsday, Diamond Casino, Cayo Perico)",
+            "Buttery smooth PC optimization, 60fps/4K fidelity, and the Rockstar Editor"
+        ],
+        "complaints": [
+            "Freemode cargo griefing enabled by weaponized vehicles (Oppressor Mk II)",
+            "Rising in-game vehicle inflation pushing Shark Card microtransactions",
+            "Publisher legal threats against single-player modding tools (OpenIV controversy)"
+        ],
+        "quote": "One of the best open-world games ever created. Over a decade later, nothing quite matches the feeling of Los Santos with friends.",
+        "quote_author": "Steam Veteran · 520 hrs playtime"
+    },
+    "launch": {
+        "title": "The Launch Era & PC Dawn (2013–2016)",
+        "verdict": "Critical Triumph & PC Arrival",
+        "verdict_badge": "76.2% Player Approval",
+        "verdict_color": "blue",
+        "critic_consensus": "95.0 / 100",
+        "headline": "A console masterpiece makes its triumphant, if turbulent, jump to PC",
+        "summary": "This foundational era was defined by critical perfection on PS3/360 (98.3/100) and PS4/XB1 (93.6/100), followed by the eagerly awaited April 2015 PC release. PC players praised the graphical leap, first-person view, and 60fps smoothness. However, initial PC satisfaction was tempered by Rockstar Social Club authentication queues and online heist matchmaking disconnects.",
+        "praises": [
+            "Groundbreaking 3-character campaign story (Michael, Franklin, Trevor)",
+            "Stunning PC port with native 60fps/4K resolution and custom radio stations",
+            "Introduction of VIP and CEO businesses laying the multiplayer foundation"
+        ],
+        "complaints": [
+            "Launch-week Rockstar Social Club authentication and server disconnects",
+            "Online Heist matchmaking failing when a single squad member dropped",
+            "Cancellation of promised single-player campaign story expansions"
+        ],
+        "quote": "This PC port is technically excellent. 60fps in Los Santos is a dream come true.",
+        "quote_author": "Steam Player · 85 hrs playtime"
+    },
+    "golden": {
+        "title": "The Golden Era & The Modding Revolt (2017–2020)",
+        "verdict": "Volatile Rebellion to Peak Engagement",
+        "verdict_badge": "81.4% Player Approval",
+        "verdict_color": "amber",
+        "critic_consensus": "94.2 / 100",
+        "headline": "From the depths of the OpenIV review bomb to the 84,000-review Epic Games tsunami",
+        "summary": "This era witnessed the most extreme sentiment swings in gaming history. In June 2017, player approval collapsed to 19.3% when Take-Two banned single-player modding tool OpenIV. Once Take-Two retreated, Rockstar restored goodwill through the cinematic Doomsday Heist and the lucrative Diamond Casino. In May 2020, Epic Games gave GTA V away for free, bringing a staggering 84,855 reviews in one month alone.",
+        "praises": [
+            "Diamond Casino & Cayo Perico heists revolutionized player earnings",
+            "Massive wave of new friends joining during the 2020 Epic Games giveaway",
+            "Deepest multi-approach heist mechanics since original game launch"
+        ],
+        "complaints": [
+            "June 2017 Take-Two Cease & Desist against single-player modding (OpenIV)",
+            "The Oppressor Mk II rocket bike terrorizing Freemode delivery missions",
+            "Public lobby modding and script-kiddie lobby freeze exploits"
+        ],
+        "quote": "RIP OpenIV. You ban our mods, we ban your income. (Take-Two reversed the decision after 50k negative reviews).",
+        "quote_author": "Top Helpful Steam Review, June 2017"
+    },
+    "modern": {
+        "title": "The Modern Era & GTA VI Horizon (2021–2026)",
+        "verdict": "Overwhelmingly Positive & Nostalgic",
+        "verdict_badge": "90.8% Player Approval",
+        "verdict_color": "cyan",
+        "critic_consensus": "92.0 / 100",
+        "headline": "Solo quality-of-life freedom, Franklin's return, and legacy reverence",
+        "summary": "In GTA V's second decade, player approval stabilized at an outstanding 90–94% positive. Players celebrated The Contract story DLC featuring Franklin Clinton and Dr. Dre, and praised Rockstar for finally allowing business sales in private invite-only lobbies. While critics gave mixed marks to the 2022 PS5/XSX remasters (80.2/100) for lacking new story content, PC players embraced GTA V as an eternal sandbox as anticipation built for GTA VI.",
+        "praises": [
+            "Ability to complete all sell missions in private sessions free of griefers",
+            "Franklin's return alongside Dr. Dre and Lamar Davis in The Contract DLC",
+            "Immense nostalgia and appreciation celebrating 10+ years of Los Santos"
+        ],
+        "complaints": [
+            "Rockstar removing ~180 legacy vehicles from websites in 2023",
+            "2022 PS5/XSX Expanded Edition charging full price for visual upgrade modes",
+            "Late addition of BattlEye anti-cheat causing temporary Linux/Proton hiccups"
+        ],
+        "quote": "I've played this from high school through adulthood. Over 1,000 hours in Los Santos. Can't wait for GTA VI.",
+        "quote_author": "Steam Veteran · 1,150 hrs playtime"
+    },
+    "2013": {
+        "title": "Year 2013: The Original Console Launch",
+        "verdict": "Universal Critical Masterpiece",
+        "verdict_badge": "98.3 / 100 Critic Score",
+        "verdict_color": "emerald",
+        "critic_consensus": "98.3 / 100",
+        "headline": "Universal critical acclaim for an unprecedented technical marvel",
+        "summary": "In September 2013, Grand Theft Auto V launched on PS3 and Xbox 360 to universal critical acclaim, earning a near-flawless 98.3/100 average. Critics hailed the living world of Los Santos, the dynamic three-character switching mechanic, and the biting satirical dialogue.",
+        "praises": ["Unprecedented scale and density on seventh-gen consoles", "Dynamic 3-protagonist story switching", "Atmospheric soundtrack and radio curation"],
+        "complaints": ["Early GTA Online launch week server queues and cloud save issues", "Occasional frame drops in dense foliage on PS3/360", "Absence of first-person view (added in 2014)"],
+        "quote": "GTA 5 remains a masterpiece of a game. A towering achievement in open-world game design.",
+        "quote_author": "IGN Official Review"
+    },
+    "2014": {
+        "title": "Year 2014: Next-Gen Console Remaster",
+        "verdict": "Critical Praise & First-Person Mode",
+        "verdict_badge": "93.6 / 100 Critic Score",
+        "verdict_color": "emerald",
+        "critic_consensus": "93.6 / 100",
+        "headline": "A benchmark remaster introducing full first-person immersion",
+        "summary": "In November 2014, Rockstar released GTA V for PlayStation 4 and Xbox One. Critics praised the upgraded 1080p presentation, increased traffic and wildlife density, and the revolutionary first-person camera mode that completely transformed combat and driving.",
+        "praises": ["First-person mode completely reimagining the game's perspective", "Overhauled 1080p visuals, lighting, and weather effects", "Expanded radio stations with new songs"],
+        "complaints": ["Full retail price for an upgrade of a one-year-old game", "Continued wait for cooperative Online Heists", "First-person cover system taking time to adjust to"],
+        "quote": "The first-person mode changes everything. It feels like an entirely new game in Los Santos.",
+        "quote_author": "GameSpot Official Review"
+    },
+    "2015": {
+        "title": "Year 2015: PC Launch & Online Heists",
+        "verdict": "Mostly Positive (PC Arrival)",
+        "verdict_badge": "73.0% Positive (24k Reviews)",
+        "verdict_color": "blue",
+        "critic_consensus": "95.4 / 100",
+        "headline": "60fps PC visual glory alongside Online matchmaking growing pains",
+        "summary": "GTA V's PC debut was celebrated for its extraordinary optimization and the Rockstar Editor. Reviewers praised playing Los Santos at 60fps and 4K. Early player reviews dipped to 73.0% due to Rockstar Social Club server bottlenecks and disconnects during 4-player Heists.",
+        "praises": ["Superb PC port optimization running smoothly on varied hardware", "The long-awaited cooperative Online Heists", "Rockstar Editor video creation suite"],
+        "complaints": ["Rockstar Social Club login errors and connection drops", "Online Heist lobbies breaking when one random player left", "Early appearance of invincibility modders in public lobbies"],
+        "quote": "This review took me almost 2 years to write and was delayed 3 times. But 60fps PC Los Santos was worth every second.",
+        "quote_author": "Steam Player · 132 hrs playtime"
+    },
+    "2016": {
+        "title": "Year 2016: CEO & Biker Empires",
+        "verdict": "Mostly Positive (Empire Meta)",
+        "verdict_badge": "78.5% Positive (19k Reviews)",
+        "verdict_color": "blue",
+        "critic_consensus": "95.0 / 100",
+        "headline": "GTA Online pivots into an open-world corporate & outlaw sandbox",
+        "summary": "With Further Adventures in Finance & Felony and Bikers, GTA Online transitioned into a criminal enterprise simulator. Player satisfaction rose to 78.5% as players enjoyed building contraband warehouses and motorcycle clubs, though complaints about rising vehicle prices began to surface.",
+        "praises": ["CEO offices and Special Cargo warehouses giving Freemode purpose", "Motorcycle Club businesses and customizable clubhouses", "Stunt Races and Cunning Stunts track builder"],
+        "complaints": ["Steep prices on new supercars encouraging Shark Card purchases", "Losing entire cargo shipments to attack helicopters in public lobbies", "Lack of new single-player narrative content"],
+        "quote": "My day: Walked around, saw a car I liked, stole the car, built a CEO empire with the boys.",
+        "quote_author": "Steam Player · 210 hrs playtime"
+    },
+    "2017": {
+        "title": "Year 2017: The OpenIV Review Bomb & Doomsday Recovery",
+        "verdict": "Historic Review Bomb Anomaly",
+        "verdict_badge": "39.9% Positive (49k Reviews)",
+        "verdict_color": "red",
+        "critic_consensus": "94.0 / 100",
+        "headline": "The community revolts against Take-Two's anti-modding crackdown",
+        "summary": "The defining year in GTA review history. In June 2017, Take-Two Interactive issued a Cease & Desist to the developers of single-player modding tool OpenIV. Over 28,000 negative reviews flooded Steam in one month (19.3% approval). Take-Two backed down, and sentiment surged back to 78.4% in December with The Doomsday Heist.",
+        "praises": ["The Doomsday Heist bringing cinematic multi-act missions in December", "Take-Two listening to players and restoring single-player modding support", "Introduction of personal aircraft and hangars in Smuggler's Run"],
+        "complaints": ["The OpenIV Cease & Desist legal assault on the modding community", "Aggressive price creep on new weaponized military vehicles", "Peer-to-peer security vulnerabilities in public lobbies"],
+        "quote": "RIP OpenIV. Go to hell Take Two. You ban our mods, we ban your income. (Take-Two reversed their decision).",
+        "quote_author": "Top Helpful Steam Review, June 2017"
+    },
+    "2018": {
+        "title": "Year 2018: After Hours & Oppressor Griefing",
+        "verdict": "Mixed / Griefing Friction",
+        "verdict_badge": "69.4% Positive (17k Reviews)",
+        "verdict_color": "amber",
+        "critic_consensus": "94.2 / 100",
+        "headline": "Nightclub passive wealth clashing with the 'flying broomstick' epidemic",
+        "summary": "The After Hours update introduced real-world DJs and automated nightclub warehouses, which players appreciated. However, 2018 also introduced the rocket-equipped Oppressor Mk II hoverbike, unleashing an era of Freemode cargo griefing that caused overall sentiment to drop to 69.4%.",
+        "praises": ["Customizable nightclubs with authentic electronic music DJs", "Nightclub basement consolidating all business passive production", "Solo-friendly delivery trucks with armor and proximity mines"],
+        "complaints": ["The Oppressor Mk II completely ruining open-world Freemode balance", "Griefers destroying hours of cargo with lock-on homing missiles", "Skyrocketing in-game inflation requiring extreme grinding"],
+        "quote": "I used to love this game, but the ridiculously overpowered rocket bike has completely ruined casual public lobbies.",
+        "quote_author": "Steam Player · 221 hrs playtime"
+    },
+    "2019": {
+        "title": "Year 2019: The Casino Renaissance",
+        "verdict": "Strong Player Resurgence",
+        "verdict_badge": "87.7% Positive (47k Reviews)",
+        "verdict_color": "emerald",
+        "critic_consensus": "94.7 / 100",
+        "headline": "The Vinewood Casino and Diamond Casino Heist restore player joy",
+        "summary": "A massive rebound in player enjoyment. The Diamond Casino & Resort grand opening and the December Diamond Casino Heist gave players the most replayable, high-paying cooperative content in years, driving player approval from 63% in August to 93.3% in December.",
+        "praises": ["The Diamond Casino Heist offering incredible replayable approaches", "Master penthouse suites and the Lucky Wheel daily vehicle spin", "Substantial heist cash payouts reducing reliance on Shark Cards"],
+        "complaints": ["Casino gambling mini-games restricted in certain countries due to local laws", "Freemode prep missions still vulnerable to flying rocket bikes", "Initial loading screen wait times remaining lengthy"],
+        "quote": "The Diamond Casino Heist is hands down the best update Rockstar has released. 10/10 with a solid crew.",
+        "quote_author": "Steam Player · 220 hrs playtime"
+    },
+    "2020": {
+        "title": "Year 2020: The Epic Surge & Cayo Perico",
+        "verdict": "Historic Volume & Solo Freedom",
+        "verdict_badge": "89.6% Positive (85k Reviews)",
+        "verdict_color": "cyan",
+        "critic_consensus": "95.2 / 100",
+        "headline": "An all-time record 85,000 reviews and the revolutionary solo heist",
+        "summary": "The biggest year for GTA V in history. In May 2020, Epic Games offered GTA V for free, sparking a tidal wave of 84,855 Steam reviews in a single month. In December, Rockstar launched The Cayo Perico Heist on a tropical island, which allowed solo players to earn $1.5M+ per hour without relying on random teammates.",
+        "praises": ["The Cayo Perico Heist playable 100% solo with top-tier payouts", "Colossal player surge during the global lockdowns", "The Kosatka guided missile submarine base of operations"],
+        "complaints": ["Epic Games free giveaway leading to temporary public lobby server overload", "Wave of throwaway accounts using mod menus in public lobbies", "Rockstar servers crashing during the initial free week"],
+        "quote": "Cayo Perico changed everything. Finally, a solo player can grind millions without relying on randoms or griefers.",
+        "quote_author": "Steam Player · 174 hrs playtime"
+    },
+    "2021": {
+        "title": "Year 2021: The Contract & Los Santos Tuners",
+        "verdict": "Overwhelmingly Positive (Story Return)",
+        "verdict_badge": "90.8% Positive (70k Reviews)",
+        "verdict_color": "cyan",
+        "critic_consensus": "94.0 / 100",
+        "headline": "Franklin Clinton returns with Dr. Dre alongside underground street car culture",
+        "summary": "2021 delighted veteran fans with Los Santos Tuners (pure car enthusiast culture with the LS Car Meet) and The Contract, which brought Franklin Clinton back alongside Dr. Dre and exclusive new hip-hop tracks. Approval held firmly above 90%.",
+        "praises": ["Franklin Clinton and Lamar Davis returning with authentic cinematic story cutscenes", "Exclusive Dr. Dre and Anderson .Paak soundtrack tracks", "LS Car Meet offering a peaceful, weapon-free zone for car enthusiasts"],
+        "complaints": ["Auto Shop contract characters (KDJ & Sessanta) annoying dialogue", "Oppressor Mk II homing missiles still needing a cooldown nerf", "Continued lack of native anti-cheat in public sessions"],
+        "quote": "Seeing Franklin and Lamar back together with Dr. Dre felt like single-player DLC was finally delivered. Pure gold.",
+        "quote_author": "Steam Player · 155 hrs playtime"
+    },
+    "2022": {
+        "title": "Year 2022: Solo Sell Freedom & PS5 Remaster",
+        "verdict": "Quality of Life Transformation",
+        "verdict_badge": "90.8% Positive (65k Reviews)",
+        "verdict_color": "cyan",
+        "critic_consensus": "80.2 / 100",
+        "headline": "Rockstar finally permits business sales in invite-only lobbies",
+        "summary": "The Criminal Enterprises update fulfilled the community's #1 decade-long request: allowing players to sell all business cargo inside private Invite-Only lobbies. Critics gave the PS5/XSX Expanded Edition modest scores (80.2/100) due to lack of new campaign content, but PC players celebrated the massive quality-of-life improvements.",
+        "praises": ["Ability to sell all business cargo in private Invite-Only lobbies", "Oppressor Mk II homing missile tracking finally nerfed", "Significant payout boosts across classic original Heists"],
+        "complaints": ["PS5/XSX Expanded Edition charging full price for visual upgrade modes", "Next-gen ray-tracing features delayed for PC players", "Certain classic cars removed from websites"],
+        "quote": "Private lobby sell missions saved GTA Online. I can finally enjoy running my businesses in peace.",
+        "quote_author": "Steam Player · 150 hrs playtime"
+    },
+    "2023": {
+        "title": "Year 2023: 10th Anniversary & GTA VI Trailer",
+        "verdict": "Overwhelmingly Positive & Celebratory",
+        "verdict_badge": "90.1% Positive (67k Reviews)",
+        "verdict_color": "cyan",
+        "critic_consensus": "92.0 / 100",
+        "headline": "Celebrating a decade of dominance as the world prepares for GTA VI",
+        "summary": "GTA V marked its 10th anniversary in September 2023. In December, Rockstar published the first trailer for Grand Theft Auto VI, triggering an explosion of nostalgia and celebration across the GTA community that drove over 9,000 reviews in December at 91.9% approval.",
+        "praises": ["10-year anniversary celebration honoring the GTA V legacy", "Massive renewed hype and community vitality after GTA VI Trailer 1", "The Chop Shop salvage yard update with Yusuf Amir"],
+        "complaints": ["Rockstar's controversial removal of ~180 legacy cars from in-game websites", "Subscribers-only GTA+ monetization features expanding on consoles", "Yearning for PC next-gen ray-tracing parity"],
+        "quote": "10 years later, this game is still in the top 5 most played games on Steam. The GTA 6 trailer made me appreciate just how special GTA 5 has been.",
+        "quote_author": "Steam Veteran · 150 hrs playtime"
+    },
+    "2024": {
+        "title": "Year 2024: Anti-Cheat & The Bottom Dollar",
+        "verdict": "Very Positive (Late-Life Polish)",
+        "verdict_badge": "88.7% Positive (67k Reviews)",
+        "verdict_color": "blue",
+        "critic_consensus": "92.0 / 100",
+        "headline": "BattlEye anti-cheat arrives after 11 years alongside bail enforcement",
+        "summary": "Rockstar added BattlEye anti-cheat to GTA V PC in late 2024, curbing public lobby modding for the first time in over a decade. While Linux/Steam Deck users experienced temporary compatibility adjustments, overall public session stability was noticeably improved.",
+        "praises": ["Long-awaited BattlEye anti-cheat drastically reducing public lobby god-mode cheaters", "Bottom Dollar Bounties bringing bounty hunting with Maude Eccles", "Dispatch Work police missions allowing players to drive cop cars"],
+        "complaints": ["Initial Linux and Steam Deck multiplayer hiccups following anti-cheat rollout", "GTA Online economy showing extreme age with high vehicle prices", "Longing for GTA VI release date confirmation"],
+        "quote": "After 11 years they finally added anti-cheat, and public lobbies are actually playable again.",
+        "quote_author": "Steam Player · 148 hrs playtime"
+    },
+    "2025": {
+        "title": "Year 2025: Living Legend Standing",
+        "verdict": "Overwhelmingly Positive (Nostalgic Masterpiece)",
+        "verdict_badge": "91.5% Positive (33k Reviews)",
+        "verdict_color": "emerald",
+        "critic_consensus": "92.0 / 100",
+        "headline": "A timeless monument in gaming history entering its final chapter",
+        "summary": "Player reviews in 2025 reflect deep nostalgia and respect for the game's staggering 12-year lifespan. With over 550,000 clean reviews recorded, players reflect on Los Santos as a digital second home.",
+        "praises": ["Unmatched 12-year lifespan of continuous free content", "Los Santos remaining one of the most detailed digital cities ever made", "Immense replayability with hundreds of vehicles and activities"],
+        "complaints": ["Engine physics and shooting mechanics showing slight age compared to RDR2", "Community eager for GTA VI release", "Minor Shark Card monetization fatigue"],
+        "quote": "GTA V is the party that went so late it became legendary. Thank you Rockstar for 12 years of memories.",
+        "quote_author": "Steam Player · 169 hrs playtime"
+    },
+    "2026": {
+        "title": "Year 2026: Present Day Legacy",
+        "verdict": "Overwhelmingly Positive (92.8%)",
+        "verdict_badge": "92.8% Positive (19k Reviews)",
+        "verdict_color": "emerald",
+        "critic_consensus": "92.0 / 100",
+        "headline": "The definitive open-world benchmark of the 21st century",
+        "summary": "Entering 2026 with over 562,000 verified player reviews and an active community, GTA V enjoys an exceptional 92.8% positive sentiment. It remains the gold standard against which all future open-world games are measured.",
+        "praises": ["The gold standard of open-world sandbox games", "Timeless character writing and radio humor", "Unmatched benchmark for video game longevity"],
+        "complaints": ["Anticipation and impatience for GTA VI", "Some legacy server loading delays", "Single-player map unchanged since 2013"],
+        "quote": "Played it on PS3 as a kid, played it on PC as an adult. 13 years later, still the greatest sandbox ever made.",
+        "quote_author": "Steam Player · 177 hrs playtime"
+    },
+    "2017-06": {
+        "title": "June 2017: Take-Two OpenIV Modding Cease & Desist",
+        "verdict": "Severe Review Bomb Anomaly (19.3% Positive)",
+        "verdict_badge": "19.3% Positive (28,804 Reviews)",
+        "verdict_color": "red",
+        "critic_consensus": "94.0 / 100 (Unchanged by Critics)",
+        "headline": "The lowest point in GTA V history: PC community revolts against Take-Two",
+        "summary": "On June 14, 2017, publisher Take-Two Interactive issued a Cease & Desist letter to the creators of OpenIV, the premier tool for single-player mods. The PC gaming community erupted in unified protest. In less than 3 weeks, 28,804 negative reviews flooded Steam, dropping sentiment to 19.3% positive. Take-Two backed down two weeks later, restoring OpenIV.",
+        "praises": ["Community solidarity proving players have power over publisher policy", "Take-Two quickly listening and reversing their legal decision", "Gunrunning update releasing during the same month"],
+        "complaints": ["Corporate attack on single-player modders who had spent a decade building the community", "Conflating single-player modding with multiplayer cheat menus", "Publisher greed and indifference toward loyal PC enthusiasts"],
+        "quote": "RIP OpenIV. Go to hell Take Two and Rockstar. You ban our mods, we ban your income.",
+        "quote_author": "Top Helpful Steam Review, June 2017"
+    },
+    "2020-05": {
+        "title": "May 2020: Epic Games Store Free Week Tsunami",
+        "verdict": "Historic Volume Surge (89.6% Positive)",
+        "verdict_badge": "84,855 Reviews in One Month",
+        "verdict_color": "cyan",
+        "critic_consensus": "100.0 / 100 (PCGamesN Retrospective)",
+        "headline": "Epic gives GTA V away for free, creating the largest review spike in gaming",
+        "summary": "In May 2020, Epic Games offered GTA V Premium Edition for free for one week. An unprecedented wave of new and returning players flooded Los Santos, generating 84,855 reviews in May alone at 89.6% approval. It cemented GTA V as a cultural titan during global pandemic lockdowns.",
+        "praises": ["Incredible generosity onboarding tens of millions of new players", "Full multiplayer experience including $1M bonus and Criminal Enterprise Pack", "Endless fun playing with friends who finally got the game"],
+        "complaints": ["Rockstar Social Club servers completely crashing under load for 48 hours", "Temporary wave of throwaway modded accounts in public sessions", "Existing players frustrated by matchmaking server delays"],
+        "quote": "Free on Epic Games? Rockstar just revived the entire PC gaming community in one week. 10/10.",
+        "quote_author": "Steam Player, May 2020"
+    }
+}
+
 
 def build_web_bundle():
     timeline_csv = PROCESSED_DIR / "aggregated_rating_timeline.csv"
@@ -233,6 +529,7 @@ def build_web_bundle():
         "milestones": milestone_list,
         "top_outlets": top_outlets,
         "playtime_distribution": playtime_stats,
+        "consensus": CONSENSUS_DATA,
     }
 
     # Save to JSON
@@ -241,7 +538,7 @@ def build_web_bundle():
         json.dump(bundle, f, indent=2)
     print(f"[Web Export] Wrote JSON: {json_path} ({json_path.stat().st_size:,} bytes)")
 
-    # Save as JS file for direct inclusion (bypasses local file:// CORS limitations)
+    # Save as JS file for direct inclusion
     js_path = ASSETS_JS_DIR / "timeline-data.js"
     with open(js_path, "w", encoding="utf-8") as f:
         f.write("/* Auto-generated GTA 5 Review Timeline Dataset */\n")

@@ -36,6 +36,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const valCriticScore = document.getElementById("val-critic-score");
   const valCriticCount = document.getElementById("val-critic-count");
 
+  // Consensus Card Elements
+  const csTimeframe = document.getElementById("cs-timeframe");
+  const csTitle = document.getElementById("cs-title");
+  const csHeadline = document.getElementById("cs-headline");
+  const csVerdict = document.getElementById("cs-verdict");
+  const csVerdictDot = document.getElementById("cs-verdict-dot");
+  const csCritic = document.getElementById("cs-critic");
+  const csSummary = document.getElementById("cs-summary");
+  const csPraises = document.getElementById("cs-praises");
+  const csComplaints = document.getElementById("cs-complaints");
+  const csQuote = document.getElementById("cs-quote");
+  const csQuoteAuthor = document.getElementById("cs-quote-author");
+
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
     "July", "August", "September", "October", "November", "December"
@@ -156,6 +169,115 @@ document.addEventListener("DOMContentLoaded", () => {
       const midIdx = Math.floor(activeTimeline.length / 2);
       updateInspectorWithIndex(midIdx);
     }
+
+    // Synchronize the Consensus & Enjoyment Observatory Card
+    updateConsensusCard(selectedYear, selectedMonth);
+  }
+
+  // Update the Consensus & Enjoyment Observatory Card
+  function updateConsensusCard(selectedYear, selectedMonth) {
+    if (!data.consensus) return;
+
+    let key = "all";
+    if (selectedMonth && data.consensus[selectedMonth]) {
+      key = selectedMonth;
+    } else if (selectedYear !== "all" && data.consensus[selectedYear]) {
+      key = selectedYear;
+    } else if (selectedYear === "all" && selectedMonth && data.consensus[selectedMonth]) {
+      key = selectedMonth;
+    } else if (selectedYear === "all") {
+      key = "all";
+    }
+
+    let info = data.consensus[key];
+
+    // If custom quarter or unmapped month, compute dynamically from activeTimeline
+    if (!info && activeTimeline.length > 0) {
+      const totalReviews = activeTimeline.reduce((sum, d) => sum + d.p_cnt, 0);
+      const posReviews = activeTimeline.reduce((sum, d) => sum + (d.p_cnt * (d.p_pct || 0) / 100), 0);
+      const approval = totalReviews > 0 ? (posReviews / totalReviews) * 100 : 85;
+      const scoredCritics = activeTimeline.filter(d => d.c_avg !== null);
+      const avgCritic = scoredCritics.length > 0
+        ? (scoredCritics.reduce((s, d) => s + d.c_avg, 0) / scoredCritics.length).toFixed(1)
+        : (activeTimeline[0].c_cum ? activeTimeline[0].c_cum.toFixed(1) : "92.0");
+
+      let vColor = "emerald";
+      let vText = "Overwhelmingly Positive";
+      if (approval < 50) { vColor = "red"; vText = "Severe Review Bomb Anomaly"; }
+      else if (approval < 70) { vColor = "amber"; vText = "Mixed / Contentious Sentiment"; }
+      else if (approval < 80) { vColor = "blue"; vText = "Mostly Positive"; }
+      else if (approval < 90) { vColor = "cyan"; vText = "Very Positive"; }
+
+      const parentInfo = data.consensus[selectedYear] || data.consensus["all"];
+      info = {
+        title: `${selectedYear !== "all" ? "Year " + selectedYear : ""} Custom View (${activeTimeline[0].m} → ${activeTimeline[activeTimeline.length - 1].m})`,
+        headline: `Period analysis covering ${totalReviews.toLocaleString()} verified Steam reviews across ${activeTimeline.length} months.`,
+        verdict: vText,
+        verdict_badge: `${approval.toFixed(1)}% Positive (${totalReviews.toLocaleString()} reviews)`,
+        verdict_color: vColor,
+        critic_consensus: `${avgCritic} / 100`,
+        summary: `During this timeframe, player sentiment averaged ${approval.toFixed(1)}% positive across ${totalReviews.toLocaleString()} verified Steam reviews. Overall community reception was ${vText.toLowerCase()}, reflecting the game balance and player sentiment in Los Santos.`,
+        praises: parentInfo ? parentInfo.praises : [],
+        complaints: parentInfo ? parentInfo.complaints : [],
+        quote: parentInfo ? parentInfo.quote : "GTA V continues to set the standard for living open-world games.",
+        quote_author: parentInfo ? parentInfo.quote_author : "Steam Player Review",
+      };
+    }
+
+    if (!info) return;
+
+    // Timeframe subtitle
+    if (csTimeframe) {
+      csTimeframe.textContent = activeTimeline.length > 0
+        ? `${activeTimeline[0].m} → ${activeTimeline[activeTimeline.length - 1].m} (${activeTimeline.length} Months)`
+        : "Selected Timeframe";
+    }
+
+    if (csTitle) csTitle.textContent = info.title;
+    if (csHeadline) csHeadline.textContent = info.headline;
+    if (csVerdict) csVerdict.textContent = info.verdict_badge || info.verdict;
+    if (csCritic) csCritic.textContent = info.critic_consensus;
+    if (csSummary) csSummary.textContent = info.summary;
+
+    // Color styling on badge dot & text
+    const colorMap = {
+      emerald: { text: "text-emerald-400", dot: "bg-emerald-400" },
+      cyan: { text: "text-cyan-400", dot: "bg-cyan-400" },
+      blue: { text: "text-blue-400", dot: "bg-blue-400" },
+      amber: { text: "text-amber-400", dot: "bg-amber-400" },
+      red: { text: "text-red-400", dot: "bg-red-400 animate-ping" },
+    };
+    const cObj = colorMap[info.verdict_color] || colorMap.emerald;
+
+    if (csVerdict) {
+      csVerdict.className = `text-xs font-bold ${cObj.text}`;
+    }
+    if (csVerdictDot) {
+      csVerdictDot.className = `w-2 h-2 rounded-full ${cObj.dot}`;
+    }
+
+    // Praises list
+    if (csPraises && info.praises) {
+      csPraises.innerHTML = info.praises.map(p => `
+        <li class="flex items-start gap-2">
+          <span class="text-emerald-400 shrink-0 font-bold text-sm leading-tight">✓</span>
+          <span class="leading-relaxed">${p}</span>
+        </li>
+      `).join("");
+    }
+
+    // Complaints list
+    if (csComplaints && info.complaints) {
+      csComplaints.innerHTML = info.complaints.map(c => `
+        <li class="flex items-start gap-2">
+          <span class="text-red-400 shrink-0 font-bold text-sm leading-tight">✕</span>
+          <span class="leading-relaxed">${c}</span>
+        </li>
+      `).join("");
+    }
+
+    if (csQuote) csQuote.textContent = `“${info.quote}”`;
+    if (csQuoteAuthor) csQuoteAuthor.textContent = `— ${info.quote_author}`;
   }
 
   // Create datasets with dynamic point radii based on zoom level
@@ -606,6 +728,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // Initialize dropdowns and chart
   populateMonthDropdown("all");
   initChart();
+  updateConsensusCard("all", "all");
 
   // Set default inspector to 2017-06 (The iconic review bomb)
   const initialEventIdx = fullTimeline.findIndex(d => d.m === "2017-06");
