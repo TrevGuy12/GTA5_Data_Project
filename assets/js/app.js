@@ -48,6 +48,19 @@ document.addEventListener("DOMContentLoaded", () => {
   const csComplaints = document.getElementById("cs-complaints");
   const csQuote = document.getElementById("cs-quote");
   const csQuoteAuthor = document.getElementById("cs-quote-author");
+  const csReviewsGrid = document.getElementById("cs-reviews-grid");
+  const csReviewCountBadge = document.getElementById("cs-review-count-badge");
+  const csReviewSourceTag = document.getElementById("cs-review-source-tag");
+
+  function escapeHtml(str) {
+    if (!str) return "";
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#039;");
+  }
 
   const monthNames = [
     "January", "February", "March", "April", "May", "June",
@@ -274,6 +287,99 @@ document.addEventListener("DOMContentLoaded", () => {
           <span class="leading-relaxed">${c}</span>
         </li>
       `).join("");
+    }
+
+    // Dynamic Real Reviews Feed for Selected Timeframe
+    if (csReviewsGrid && data.period_reviews) {
+      let rKey = "all";
+      if (selectedMonth && data.period_reviews[selectedMonth]) {
+        rKey = selectedMonth;
+      } else if (selectedMonth && selectedMonth.includes("-") && data.period_reviews[selectedMonth.split("-")[0]]) {
+        rKey = selectedMonth.split("-")[0];
+      } else if (selectedYear !== "all" && data.period_reviews[selectedYear]) {
+        rKey = selectedYear;
+      } else if (selectedMonth && ["launch", "golden", "modern"].includes(selectedMonth) && data.period_reviews[selectedMonth]) {
+        rKey = selectedMonth;
+      }
+
+      const reviews = data.period_reviews[rKey] || data.period_reviews["all"] || [];
+
+      if (csReviewCountBadge) {
+        csReviewCountBadge.textContent = `${reviews.length} Verified Reviews`;
+      }
+      if (csReviewSourceTag) {
+        if (rKey === "2013" || rKey === "2014" || rKey.startsWith("2013-") || rKey.startsWith("2014-")) {
+          csReviewSourceTag.textContent = "OpenCritic Media Reviews";
+        } else if (reviews.some(r => r.type === "critic")) {
+          csReviewSourceTag.textContent = "Steam & OpenCritic Reviews";
+        } else {
+          csReviewSourceTag.textContent = "Verified Steam Reviews";
+        }
+      }
+
+      if (reviews.length === 0) {
+        csReviewsGrid.innerHTML = `
+          <div class="col-span-full py-8 text-center text-xs text-slate-500 bg-slate-900/40 rounded-xl border border-slate-800">
+            No sampled reviews found for this specific timeframe.
+          </div>
+        `;
+      } else {
+        csReviewsGrid.innerHTML = reviews.map(r => {
+          if (r.type === "critic") {
+            return `
+              <div class="bg-slate-900/80 rounded-xl p-3.5 border border-amber-500/20 hover:border-amber-500/40 transition flex flex-col justify-between gap-2.5">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                      <span>★</span> Critic Score: ${r.score}
+                    </span>
+                    <span class="text-[10px] font-mono text-slate-400">${r.date}</span>
+                  </div>
+                  <div class="text-xs font-bold text-white">${escapeHtml(r.author)}</div>
+                  <div class="text-[11px] text-slate-400 font-mono">${escapeHtml(r.outlet || "")} ${r.platform ? "• " + escapeHtml(r.platform) : ""}</div>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed italic bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/60">
+                  "${escapeHtml(r.text)}"
+                </p>
+                <div class="flex items-center justify-end text-[10px] font-mono text-amber-400/80">
+                  <span>Professional Game Critic</span>
+                </div>
+              </div>
+            `;
+          } else {
+            const isPos = r.voted_up;
+            const badgeClass = isPos
+              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
+              : "bg-red-500/15 text-red-400 border border-red-500/30";
+            const badgeIcon = isPos ? "👍" : "👎";
+            const badgeText = isPos ? "Recommended" : "Not Recommended";
+            const borderHover = isPos ? "hover:border-emerald-500/30" : "hover:border-red-500/30";
+
+            return `
+              <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800/80 ${borderHover} transition flex flex-col justify-between gap-2.5">
+                <div class="space-y-1.5">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${badgeClass} flex items-center gap-1">
+                      <span>${badgeIcon}</span> ${badgeText}
+                    </span>
+                    <span class="text-[10px] font-mono text-slate-400">${r.date}</span>
+                  </div>
+                  <div class="flex items-center justify-between gap-2 text-xs">
+                    <span class="font-bold text-slate-200">${escapeHtml(r.author || "Verified Steam Player")}</span>
+                    <span class="text-[11px] font-mono text-cyan-400 font-medium">${r.playtime != null ? r.playtime + " hrs on record" : ""}</span>
+                  </div>
+                </div>
+                <p class="text-xs text-slate-300 leading-relaxed italic bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/60">
+                  "${escapeHtml(r.text)}"
+                </p>
+                <div class="flex items-center justify-end text-[10px] font-mono text-slate-400">
+                  <span>${r.helpful ? r.helpful.toLocaleString() + " found helpful" : "Verified Steam Review"}</span>
+                </div>
+              </div>
+            `;
+          }
+        }).join("");
+      }
     }
 
     if (csQuote) csQuote.textContent = `“${info.quote}”`;

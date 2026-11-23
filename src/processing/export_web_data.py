@@ -512,6 +512,137 @@ def build_web_bundle():
 
         timeline_records.append(item)
 
+    # Extract actual reviews for each timeframe
+    period_reviews = {}
+    if not df_steam.empty:
+        df_steam["year"] = pd.to_datetime(df_steam["review_date"]).dt.year
+        df_steam["year_month"] = pd.to_datetime(df_steam["review_date"]).dt.to_period("M").astype(str)
+
+    # 1. 2013 and 2014 Critic Reviews & Monthly Critic Reviews
+    if not df_critic.empty:
+        df_critic["year"] = pd.to_datetime(df_critic["review_date"]).dt.year
+        df_critic["year_month"] = pd.to_datetime(df_critic["review_date"]).dt.to_period("M").astype(str)
+        
+        # Yearly critic reviews
+        for yr in [2013, 2014]:
+            c_sub = df_critic[df_critic["year"] == yr]
+            c_revs = []
+            for _, r in c_sub.head(4).iterrows():
+                score_val = r["score_normalized"]
+                score_str = f"{score_val:.0f}/100" if pd.notna(score_val) else "Verdict"
+                c_revs.append({
+                    "type": "critic",
+                    "author": f"{r['critic_name']} ({r['outlet_name']})",
+                    "outlet": str(r["outlet_name"]),
+                    "score": score_str,
+                    "voted_up": True,
+                    "date": str(r["review_date"]),
+                    "text": str(r["review_snippet"])[:280].strip(),
+                    "platform": str(r["platform"]),
+                })
+            period_reviews[str(yr)] = c_revs
+
+        # Monthly critic reviews
+        for ym, c_sub in df_critic.groupby("year_month"):
+            c_revs = []
+            for _, r in c_sub.head(4).iterrows():
+                score_val = r["score_normalized"]
+                score_str = f"{score_val:.0f}/100" if pd.notna(score_val) else "Verdict"
+                c_revs.append({
+                    "type": "critic",
+                    "author": f"{r['critic_name']} ({r['outlet_name']})",
+                    "outlet": str(r["outlet_name"]),
+                    "score": score_str,
+                    "voted_up": True,
+                    "date": str(r["review_date"]),
+                    "text": str(r["review_snippet"])[:280].strip(),
+                    "platform": str(r["platform"]),
+                })
+            period_reviews[ym] = c_revs
+
+    # 2. 2015 to 2026 Steam Player Reviews (Yearly & Monthly)
+    if not df_steam.empty:
+        # Yearly aggregates
+        for yr in range(2015, 2027):
+            s_sub = df_steam[df_steam["year"] == yr]
+            if s_sub.empty:
+                continue
+            pos = s_sub[s_sub["voted_up"] & (s_sub["review_text"].str.len() > 30)].sort_values(by="votes_helpful", ascending=False).head(2)
+            neg = s_sub[(~s_sub["voted_up"]) & (s_sub["review_text"].str.len() > 30)].sort_values(by="votes_helpful", ascending=False).head(2)
+
+            y_revs = []
+            for _, r in pos.iterrows():
+                y_revs.append({
+                    "type": "player",
+                    "author": f"Steam Player ({yr})",
+                    "playtime": round(float(r["playtime_at_review_hours"]), 1),
+                    "helpful": int(r["votes_helpful"]),
+                    "voted_up": True,
+                    "date": str(r["review_date"]),
+                    "text": str(r["review_text"])[:280].strip(),
+                })
+            for _, r in neg.iterrows():
+                y_revs.append({
+                    "type": "player",
+                    "author": f"Steam Player ({yr})",
+                    "playtime": round(float(r["playtime_at_review_hours"]), 1),
+                    "helpful": int(r["votes_helpful"]),
+                    "voted_up": False,
+                    "date": str(r["review_date"]),
+                    "text": str(r["review_text"])[:280].strip(),
+                })
+            period_reviews[str(yr)] = y_revs
+
+        # Monthly reviews for every active month
+        for ym, s_sub in df_steam.groupby("year_month"):
+            pos = s_sub[s_sub["voted_up"] & (s_sub["review_text"].str.len() > 20)].sort_values(by="votes_helpful", ascending=False).head(2)
+            neg = s_sub[(~s_sub["voted_up"]) & (s_sub["review_text"].str.len() > 20)].sort_values(by="votes_helpful", ascending=False).head(2)
+
+            ym_revs = []
+            for _, r in pos.iterrows():
+                ym_revs.append({
+                    "type": "player",
+                    "author": f"Steam Player ({ym})",
+                    "playtime": round(float(r["playtime_at_review_hours"]), 1),
+                    "helpful": int(r["votes_helpful"]),
+                    "voted_up": True,
+                    "date": str(r["review_date"]),
+                    "text": str(r["review_text"])[:280].strip(),
+                })
+            for _, r in neg.iterrows():
+                ym_revs.append({
+                    "type": "player",
+                    "author": f"Steam Player ({ym})",
+                    "playtime": round(float(r["playtime_at_review_hours"]), 1),
+                    "helpful": int(r["votes_helpful"]),
+                    "voted_up": False,
+                    "date": str(r["review_date"]),
+                    "text": str(r["review_text"])[:280].strip(),
+                })
+            if ym_revs:
+                period_reviews[ym] = ym_revs
+
+        # 4. Era aggregates (all, launch, golden, modern)
+        all_pos = df_steam[df_steam["voted_up"] & (df_steam["review_text"].str.len() > 50)].sort_values(by="votes_helpful", ascending=False).head(2)
+        all_neg = df_steam[(~df_steam["voted_up"]) & (df_steam["review_text"].str.len() > 50)].sort_values(by="votes_helpful", ascending=False).head(2)
+        all_revs = []
+        for _, r in all_pos.iterrows():
+            all_revs.append({
+                "type": "player", "author": "Steam Veteran", "playtime": round(float(r["playtime_at_review_hours"]), 1),
+                "helpful": int(r["votes_helpful"]), "voted_up": True, "date": str(r["review_date"]),
+                "text": str(r["review_text"])[:280].strip()
+            })
+        for _, r in all_neg.iterrows():
+            all_revs.append({
+                "type": "player", "author": "Steam Veteran", "playtime": round(float(r["playtime_at_review_hours"]), 1),
+                "helpful": int(r["votes_helpful"]), "voted_up": False, "date": str(r["review_date"]),
+                "text": str(r["review_text"])[:280].strip()
+            })
+        period_reviews["all"] = all_revs
+        period_reviews["launch"] = period_reviews.get("2015", [])
+        period_reviews["golden"] = period_reviews.get("2017", [])
+        period_reviews["modern"] = period_reviews.get("2021", [])
+
     bundle = {
         "summary": {
             "total_reviews": total_steam_reviews + total_critic_reviews,
@@ -530,6 +661,7 @@ def build_web_bundle():
         "top_outlets": top_outlets,
         "playtime_distribution": playtime_stats,
         "consensus": CONSENSUS_DATA,
+        "period_reviews": period_reviews,
     }
 
     # Save to JSON
