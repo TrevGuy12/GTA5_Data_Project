@@ -300,40 +300,125 @@
         </div>
       </div>
 
-      <!-- DYNAMIC INSPECTOR / DETAIL CARD -->
-      <div class="p-4 sm:p-5 bg-slate-900/80 border-t border-slate-800">
-        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <!-- DOCKED INTERACTIVE HOVER CARDS (Real-Time Plot Cursor Inspector) -->
+      <div id="graph-dock" class="p-4 sm:p-5 bg-slate-900/95 border-t border-slate-800 space-y-3.5">
+        
+        <!-- Dock Header: Cursor Tracker Indicator & Quick Hint -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div class="flex items-center gap-2.5">
+            <span class="relative flex h-2.5 w-2.5">
+              <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
+              <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-cyan-500"></span>
+            </span>
+            <span class="font-mono text-xs font-bold text-white uppercase tracking-wider">
+              Interactive Plot Inspector
+            </span>
+            <span class="text-[11px] text-slate-400 hidden md:inline">
+              Hover across data points to inspect monthly metrics • Click any point to lock timeframe
+            </span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="text-[10px] font-mono text-slate-400 uppercase">Inspecting:</span>
+            <span id="dock-active-date" class="font-mono font-bold text-cyan-400 text-xs px-2.5 py-0.5 rounded-lg bg-cyan-500/10 border border-cyan-500/25">
+              June 2017
+            </span>
+          </div>
+        </div>
+
+        <!-- 4 Distinct Docked Cards Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
           
-          <div class="space-y-1 max-w-2xl">
-            <div class="flex items-center gap-2.5">
-              <span id="inspector-month" class="font-mono text-sm font-bold text-cyan-400">June 2017</span>
-              <span id="inspector-tag" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30">
-                Controversy
-              </span>
+          <!-- Card 1: Milestone & Context -->
+          <div id="dock-card-event" class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800 hover:border-slate-700 transition flex flex-col justify-between gap-2 shadow-inner">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-1.5">
+                <span id="inspector-month" class="font-mono text-xs font-bold text-slate-200">June 2017</span>
+                <span id="inspector-tag" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30">
+                  Controversy
+                </span>
+              </div>
+              <h4 id="inspector-title" class="text-xs font-bold text-white line-clamp-1">
+                Take-Two OpenIV Cease &amp; Desist (The Review Bomb)
+              </h4>
+              <p id="inspector-desc" class="text-[11px] text-slate-400 leading-relaxed line-clamp-3">
+                Take-Two Interactive issued a C&amp;D to single-player modding tool OpenIV. The PC community rebelled with 28,804 reviews in a single month.
+              </p>
             </div>
-            <h3 id="inspector-title" class="text-base font-bold text-white">
-              Take-Two OpenIV Cease & Desist (The Review Bomb)
-            </h3>
-            <p id="inspector-desc" class="text-xs text-slate-300 leading-relaxed">
-              Take-Two Interactive issued a C&D to single-player modding tool OpenIV. The PC community rebelled with 28,804 reviews in a single month, plunging sentiment to 19.3% approval (an all-time low). Following the outcry, Take-Two reversed course.
-            </p>
+            <div class="pt-1 text-[10px] font-mono text-cyan-400/80 flex items-center gap-1">
+              <span>⚡</span> <span>Click point to focus month</span>
+            </div>
           </div>
 
-          <!-- Quick Metrics Readout -->
-          <div class="grid grid-cols-2 gap-3 shrink-0 border-t md:border-t-0 md:border-l border-slate-800 pt-3 md:pt-0 md:pl-5">
-            <div>
-              <div class="text-[10px] uppercase font-mono text-slate-400">Player Trend</div>
-              <div id="val-player-score" class="text-lg font-bold font-mono text-cyan-400">19.3%</div>
-              <div id="val-player-volume" class="text-[10px] text-slate-400">28,804 reviews</div>
+          <!-- Card 2: Steam Player Sentiment -->
+          <div id="dock-card-player" class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800 hover:border-cyan-500/30 transition flex flex-col justify-between gap-2.5 shadow-inner">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] uppercase font-mono text-slate-400 font-semibold">
+                <span>Player Sentiment</span>
+                <span id="val-player-badge" class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-red-500/15 text-red-400 border border-red-500/30">
+                  19.3% Low
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <div id="val-player-score" class="text-2xl font-bold font-mono text-cyan-400">19.3%</div>
+                <div class="text-[11px] font-mono text-slate-400">approval</div>
+              </div>
+              
+              <!-- Sentiment visual bar -->
+              <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden border border-slate-800 mt-1">
+                <div id="val-player-bar" class="bg-red-500 h-full rounded-full transition-all duration-200" style="width: 19.3%;"></div>
+              </div>
             </div>
-            <div>
-              <div class="text-[10px] uppercase font-mono text-slate-400">Critic Standing</div>
-              <div id="val-critic-score" class="text-lg font-bold font-mono text-amber-400">~94.0/100</div>
-              <div id="val-critic-count" class="text-[10px] text-slate-400">Benchmark Avg</div>
+
+            <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono text-slate-400">
+              <span id="val-player-volume">28,804 reviews</span>
+              <span id="val-player-rolling">55.8% 3-Mo Avg</span>
+            </div>
+          </div>
+
+          <!-- Card 3: OpenCritic Benchmark & Sentiment Divergence -->
+          <div id="dock-card-critic" class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800 hover:border-amber-500/30 transition flex flex-col justify-between gap-2.5 shadow-inner">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between text-[10px] uppercase font-mono text-slate-400 font-semibold">
+                <span>Critic Benchmark</span>
+                <span id="val-critic-count" class="px-1.5 py-0.5 rounded text-[9px] font-mono text-amber-400/90 bg-amber-500/10 border border-amber-500/20">
+                  Benchmark Avg
+                </span>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <div id="val-critic-score" class="text-2xl font-bold font-mono text-amber-400">94.0</div>
+                <div class="text-[11px] font-mono text-slate-400">/ 100 score</div>
+              </div>
+
+              <!-- Critic benchmark visual bar -->
+              <div class="w-full bg-slate-900 rounded-full h-1.5 overflow-hidden border border-slate-800 mt-1">
+                <div id="val-critic-bar" class="bg-amber-400 h-full rounded-full transition-all duration-200" style="width: 94%;"></div>
+              </div>
+            </div>
+
+            <div class="pt-1 border-t border-slate-800/80 flex items-center justify-between text-[10px] font-mono">
+              <span class="text-slate-400">Divergence Gap:</span>
+              <span id="val-critic-gap" class="font-bold text-red-400">+74.7% (Critics Higher)</span>
+            </div>
+          </div>
+
+          <!-- Card 4: Community Voice / Takeaway -->
+          <div id="dock-card-voice" class="bg-slate-950/70 rounded-xl p-3.5 border border-slate-800 hover:border-purple-500/30 transition flex flex-col justify-between gap-2 shadow-inner">
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-[10px] uppercase font-mono text-slate-400 font-semibold">
+                <span>Community Voice</span>
+                <span class="text-cyan-400">“</span>
+              </div>
+              <p id="dock-quote-text" class="text-[11px] italic text-slate-300 leading-snug line-clamp-3">
+                “RIP OpenIV. You ban our mods, we ban your income. (Take-Two reversed decision after 50k negative reviews).”
+              </p>
+            </div>
+            <div id="dock-quote-author" class="pt-1 border-t border-slate-800/80 text-[10px] font-mono text-cyan-400 truncate">
+              — Top Helpful Review (June 2017)
             </div>
           </div>
 
         </div>
+
       </div>
 
     </div>
