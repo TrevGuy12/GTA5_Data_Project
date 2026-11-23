@@ -195,14 +195,85 @@ class ReviewDataPipeline:
             print(f"[Pipeline] Saved timeline aggregation ({len(aggregated_df)} periods) to {AGGREGATED_TIMELINE_CSV.name}")
 
     def run_steam_pipeline(self, gut_language_mismatches: bool = True) -> pd.DataFrame:
-        """Loads raw reviews from data/raw/, cleans them, and saves to data/processed/."""
-        print("[Pipeline] Running Steam data cleaning pipeline...")
-        raw_df = self.load_raw_steam_reviews()
-        if raw_df.empty:
+        """Streams and cleans raw Steam reviews line by line with minimal memory usage."""
+        print("[Pipeline] Running high-performance Steam data cleaning pipeline...")
+        jsonl_file = self.raw_dir / "steam_reviews.jsonl"
+        if not jsonl_file.exists():
             print("[Pipeline] No raw Steam reviews found in data/raw/.")
             return pd.DataFrame()
 
-        clean_df = self.clean_steam_data(raw_df, gut_language_mismatches=gut_language_mismatches)
+        records = {
+            "review_id": [],
+            "voted_up": [],
+            "playtime_at_review_hours": [],
+            "language": [],
+            "review_text": [],
+            "timestamp_created": [],
+            "review_date": [],
+            "votes_helpful": [],
+            "weighted_vote_score": [],
+            "steam_purchase": [],
+        }
+
+        seen_ids = set()
+        total_raw = 0
+        gutted_mismatches = 0
+        empty_gutted = 0
+
+        with open(jsonl_file, "r", encoding="utf-8") as f:
+            for line in f:
+                line = line.strip()
+                if not line:
+                    continue
+                total_raw += 1
+                try:
+                    r = json.loads(line)
+                    rec_id = str(r.get("recommendationid", ""))
+                    if not rec_id or rec_id in seen_ids:
+                        continue
+
+                    # 1. Emoji stripping & whitespace cleanup
+                    raw_text = r.get("review") or ""
+                    cleaned_text = strip_emojis(raw_text)
+                    if not cleaned_text:
+                        empty_gutted += 1
+                        continue
+
+                    # 2. Declared language header
+                    lang = str(r.get("language") or "english").strip().lower()
+
+                    # 3. Language verification (gutting mismatches)
+                    if gut_language_mismatches and not is_language_match(cleaned_text, lang):
+                        gutted_mismatches += 1
+                        continue
+
+                    # 4. Standard PC playtime (ignores Steam Deck playtime/flags)
+                    author = r.get("author") or {}
+                    playtime_mins = author.get("playtime_at_review", 0) if isinstance(author, dict) else 0
+                    playtime_hrs = round(playtime_mins / 60.0, 1)
+
+                    ts = int(r.get("timestamp_created", 0))
+
+                    seen_ids.add(rec_id)
+                    records["review_id"].append(rec_id)
+                    records["voted_up"].append(bool(r.get("voted_up")))
+                    records["playtime_at_review_hours"].append(playtime_hrs)
+                    records["language"].append(lang)
+                    records["review_text"].append(cleaned_text)
+                    records["timestamp_created"].append(ts)
+                    records["review_date"].append(pd.to_datetime(ts, unit="s").date())
+                    records["votes_helpful"].append(int(r.get("votes_up", 0)))
+                    records["weighted_vote_score"].append(float(r.get("weighted_vote_score", 0.0)))
+                    records["steam_purchase"].append(bool(r.get("steam_purchase", True)))
+
+                except Exception:
+                    continue
+
+        clean_df = pd.DataFrame(records)
+        print(f"[Pipeline] Processed {total_raw:,} raw reviews.")
+        print(f"[Pipeline] Gutted {gutted_mismatches:,} language mismatches and {empty_gutted:,} empty/symbol reviews.")
+        print(f"[Pipeline] Cleaned dataset ready: {len(clean_df):,} unique verified reviews.")
+
         self.save_processed(steam_df=clean_df)
         return clean_df
 
