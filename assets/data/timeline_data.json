@@ -2116,6 +2116,238 @@
       "approval_pct": 76.0
     }
   ],
+  "playtime_scatter": [
+    {
+      "x": 0.5,
+      "y": 59.2,
+      "r": 7.4,
+      "count": 5540,
+      "stage": "Refund Window (<2h)",
+      "color": "rgba(248, 113, 113, 0.85)",
+      "border_color": "#f87171",
+      "insight": "Refund Zone: Initial setup friction, Social Club login errors, or hardware testing before the 2-hour Steam refund cutoff."
+    },
+    {
+      "x": 1.5,
+      "y": 66.2,
+      "r": 7.0,
+      "count": 4296,
+      "stage": "Refund Window (<2h)",
+      "color": "rgba(248, 113, 113, 0.85)",
+      "border_color": "#f87171",
+      "insight": "Refund Zone: Initial setup friction, Social Club login errors, or hardware testing before the 2-hour Steam refund cutoff."
+    },
+    {
+      "x": 3.4,
+      "y": 89.2,
+      "r": 10.7,
+      "count": 21235,
+      "stage": "Campaign Honeymoon (2-20h)",
+      "color": "rgba(52, 211, 153, 0.85)",
+      "border_color": "#34d399",
+      "insight": "Campaign Honeymoon: Peak satisfaction exploring Los Santos, character heists, and open-world freedom with Michael, Franklin & Trevor."
+    },
+    {
+      "x": 5.4,
+      "y": 91.6,
+      "r": 12.4,
+      "count": 33049,
+      "stage": "Campaign Honeymoon (2-20h)",
+      "color": "rgba(52, 211, 153, 0.85)",
+      "border_color": "#34d399",
+      "insight": "Campaign Honeymoon: Peak satisfaction exploring Los Santos, character heists, and open-world freedom with Michael, Franklin & Trevor."
+    },
+    {
+      "x": 9.6,
+      "y": 91.5,
+      "r": 13.2,
+      "count": 39951,
+      "stage": "Campaign Honeymoon (2-20h)",
+      "color": "rgba(52, 211, 153, 0.85)",
+      "border_color": "#34d399",
+      "insight": "Campaign Honeymoon: Peak satisfaction exploring Los Santos, character heists, and open-world freedom with Michael, Franklin & Trevor."
+    },
+    {
+      "x": 14.8,
+      "y": 90.1,
+      "r": 12.7,
+      "count": 36064,
+      "stage": "Campaign Honeymoon (2-20h)",
+      "color": "rgba(52, 211, 153, 0.85)",
+      "border_color": "#34d399",
+      "insight": "Campaign Honeymoon: Peak satisfaction exploring Los Santos, character heists, and open-world freedom with Michael, Franklin & Trevor."
+    },
+    {
+      "x": 21.3,
+      "y": 88.6,
+      "r": 12.2,
+      "count": 31766,
+      "stage": "Campaign Climax (20-50h)",
+      "color": "rgba(34, 211, 238, 0.85)",
+      "border_color": "#22d3ee",
+      "insight": "Campaign Climax: Completing the Union Depository Big Score and transitioning into initial GTA Online multiplayer activities."
+    },
+    {
+      "x": 30.3,
+      "y": 88.5,
+      "r": 13.3,
+      "count": 41300,
+      "stage": "Campaign Climax (20-50h)",
+      "color": "rgba(34, 211, 238, 0.85)",
+      "border_color": "#22d3ee",
+      "insight": "Campaign Climax: Completing the Union Depository Big Score and transitioning into initial GTA Online multiplayer activities."
+    },
+    {
+      "x": 41.8,
+      "y": 86.8,
+      "r": 14.0,
+      "count": 47325,
+      "stage": "Campaign Climax (20-50h)",
+      "color": "rgba(34, 211, 238, 0.85)",
+      "border_color": "#22d3ee",
+      "insight": "Campaign Climax: Completing the Union Depository Big Score and transitioning into initial GTA Online multiplayer activities."
+    },
+    {
+      "x": 59.2,
+      "y": 84.4,
+      "r": 13.8,
+      "count": 45629,
+      "stage": "Early Online Transition (50-150h)",
+      "color": "rgba(96, 165, 250, 0.85)",
+      "border_color": "#60a5fa",
+      "insight": "Early Online Empire: High excitement purchasing high-end apartments, initial CEO offices, and 4-player cooperative Heists."
+    },
+    {
+      "x": 81.5,
+      "y": 82.6,
+      "r": 13.2,
+      "count": 40044,
+      "stage": "Early Online Transition (50-150h)",
+      "color": "rgba(96, 165, 250, 0.85)",
+      "border_color": "#60a5fa",
+      "insight": "Early Online Empire: High excitement purchasing high-end apartments, initial CEO offices, and 4-player cooperative Heists."
+    },
+    {
+      "x": 110.8,
+      "y": 81.8,
+      "r": 13.3,
+      "count": 40885,
+      "stage": "Early Online Transition (50-150h)",
+      "color": "rgba(96, 165, 250, 0.85)",
+      "border_color": "#60a5fa",
+      "insight": "Early Online Empire: High excitement purchasing high-end apartments, initial CEO offices, and 4-player cooperative Heists."
+    },
+    {
+      "x": 150.5,
+      "y": 79.8,
+      "r": 12.6,
+      "count": 35187,
+      "stage": "Multiplayer Business Meta (150-500h)",
+      "color": "rgba(251, 191, 36, 0.85)",
+      "border_color": "#fbbf24",
+      "insight": "Multiplayer Business Meta: Enjoying business payouts while confronting weaponized Freemode griefing (Oppressor Mk II) and vehicle inflation."
+    },
+    {
+      "x": 200.4,
+      "y": 79.0,
+      "r": 12.0,
+      "count": 30039,
+      "stage": "Multiplayer Business Meta (150-500h)",
+      "color": "rgba(251, 191, 36, 0.85)",
+      "border_color": "#fbbf24",
+      "insight": "Multiplayer Business Meta: Enjoying business payouts while confronting weaponized Freemode griefing (Oppressor Mk II) and vehicle inflation."
+    },
+    {
+      "x": 261.6,
+      "y": 78.1,
+      "r": 11.4,
+      "count": 26153,
+      "stage": "Multiplayer Business Meta (150-500h)",
+      "color": "rgba(251, 191, 36, 0.85)",
+      "border_color": "#fbbf24",
+      "insight": "Multiplayer Business Meta: Enjoying business payouts while confronting weaponized Freemode griefing (Oppressor Mk II) and vehicle inflation."
+    },
+    {
+      "x": 343.5,
+      "y": 77.2,
+      "r": 11.1,
+      "count": 24038,
+      "stage": "Multiplayer Business Meta (150-500h)",
+      "color": "rgba(251, 191, 36, 0.85)",
+      "border_color": "#fbbf24",
+      "insight": "Multiplayer Business Meta: Enjoying business payouts while confronting weaponized Freemode griefing (Oppressor Mk II) and vehicle inflation."
+    },
+    {
+      "x": 450.8,
+      "y": 76.8,
+      "r": 10.1,
+      "count": 17891,
+      "stage": "Multiplayer Business Meta (150-500h)",
+      "color": "rgba(251, 191, 36, 0.85)",
+      "border_color": "#fbbf24",
+      "insight": "Multiplayer Business Meta: Enjoying business payouts while confronting weaponized Freemode griefing (Oppressor Mk II) and vehicle inflation."
+    },
+    {
+      "x": 594.8,
+      "y": 76.9,
+      "r": 9.6,
+      "count": 14837,
+      "stage": "Veteran Fatigue & Inflation (500h+)",
+      "color": "rgba(239, 68, 68, 0.85)",
+      "border_color": "#ef4444",
+      "insight": "Veteran Fatigue: 500+ hour veterans expressing deep love for Los Santos, but fatigue over public lobby modders and missing single-player DLC."
+    },
+    {
+      "x": 801.4,
+      "y": 75.4,
+      "r": 8.6,
+      "count": 10138,
+      "stage": "Veteran Fatigue & Inflation (500h+)",
+      "color": "rgba(239, 68, 68, 0.85)",
+      "border_color": "#ef4444",
+      "insight": "Veteran Fatigue: 500+ hour veterans expressing deep love for Los Santos, but fatigue over public lobby modders and missing single-player DLC."
+    },
+    {
+      "x": 1059.3,
+      "y": 78.5,
+      "r": 8.3,
+      "count": 8666,
+      "stage": "Veteran Fatigue & Inflation (500h+)",
+      "color": "rgba(239, 68, 68, 0.85)",
+      "border_color": "#ef4444",
+      "insight": "Veteran Fatigue: 500+ hour veterans expressing deep love for Los Santos, but fatigue over public lobby modders and missing single-player DLC."
+    },
+    {
+      "x": 1488.0,
+      "y": 72.1,
+      "r": 6.8,
+      "count": 3743,
+      "stage": "Veteran Fatigue & Inflation (500h+)",
+      "color": "rgba(239, 68, 68, 0.85)",
+      "border_color": "#ef4444",
+      "insight": "Veteran Fatigue: 500+ hour veterans expressing deep love for Los Santos, but fatigue over public lobby modders and missing single-player DLC."
+    },
+    {
+      "x": 2058.1,
+      "y": 71.2,
+      "r": 6.1,
+      "count": 2048,
+      "stage": "Veteran Fatigue & Inflation (500h+)",
+      "color": "rgba(239, 68, 68, 0.85)",
+      "border_color": "#ef4444",
+      "insight": "Veteran Fatigue: 500+ hour veterans expressing deep love for Los Santos, but fatigue over public lobby modders and missing single-player DLC."
+    },
+    {
+      "x": 2977.2,
+      "y": 71.2,
+      "r": 5.6,
+      "count": 1276,
+      "stage": "Veteran Fatigue & Inflation (500h+)",
+      "color": "rgba(239, 68, 68, 0.85)",
+      "border_color": "#ef4444",
+      "insight": "Veteran Fatigue: 500+ hour veterans expressing deep love for Los Santos, but fatigue over public lobby modders and missing single-player DLC."
+    }
+  ],
   "consensus": {
     "all": {
       "title": "13-Year Historical Overview (2013\u20132026)",

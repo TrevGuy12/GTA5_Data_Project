@@ -533,19 +533,50 @@
     </div>
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
 
-      <!-- Left: Playtime vs Satisfaction Paradox -->
+      <!-- Left: Playtime vs Satisfaction Paradox (Scatter Plot) -->
       <div class="bg-surfaceCard rounded-2xl card-border p-5 space-y-4">
         <div>
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            The Playtime vs. Sentiment Paradox
-          </h3>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="text-base font-bold text-white flex items-center gap-2">
+              The Playtime vs. Sentiment Paradox
+            </h3>
+            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-cyan-400 border border-cyan-500/20">
+              562k Verified Steam Reviews
+            </span>
+          </div>
           <p class="text-xs text-slate-400 mt-1">
-            Player satisfaction peaks at 88.7% during the 10–50 hour campaign, but steadily drops to 76.0% among 500+ hour veterans due to multiplayer inflation, modders, and grinding mechanics.
+            Satisfaction peaks at 91.6% during the campaign honeymoon, but steadily declines to 71.2% among 1,000+ hour veterans due to multiplayer inflation, modders, and grinding mechanics.
           </p>
         </div>
 
-        <div id="playtime-bars" class="space-y-3 pt-2">
-          <!-- Populated dynamically by app.js -->
+        <!-- Quick Lifecycle Stage Chips -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px] font-mono">
+          <div class="bg-slate-900/80 rounded-lg p-2 border border-emerald-500/30">
+            <div class="text-emerald-400 font-bold text-sm">91.6%</div>
+            <div class="text-slate-400 text-[9px] mt-0.5">Campaign Peak (2–20h)</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-2 border border-blue-500/30">
+            <div class="text-blue-400 font-bold text-sm">82.3%</div>
+            <div class="text-slate-400 text-[9px] mt-0.5">Early Online (50–150h)</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-2 border border-red-500/30">
+            <div class="text-red-400 font-bold text-sm">71.2%</div>
+            <div class="text-slate-400 text-[9px] mt-0.5">Veteran Fatigue (1k+h)</div>
+          </div>
+          <div class="bg-slate-900/80 rounded-lg p-2 border border-amber-500/30">
+            <div class="text-amber-400 font-bold text-sm">59.2%</div>
+            <div class="text-slate-400 text-[9px] mt-0.5">Refund Zone (&lt;2h)</div>
+          </div>
+        </div>
+
+        <!-- Scatter Chart Container -->
+        <div class="relative w-full h-[280px] sm:h-[310px]">
+          <canvas id="playtimeScatterChart"></canvas>
+        </div>
+
+        <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
+          <span>• Bubble radius = review volume</span>
+          <span class="text-cyan-400/80">Dashed line = paradox curve</span>
         </div>
       </div>
 

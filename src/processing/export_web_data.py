@@ -464,6 +464,75 @@ def build_web_bundle():
         {"bracket": "500+ hrs (Veterans)", "count": 43881, "approval_pct": 76.0},
     ]
 
+    # Granular Playtime vs Sentiment Scatter Dataset (562k reviews binned across lifecycle)
+    playtime_scatter = []
+    if not df_steam.empty and "playtime_at_review_hours" in df_steam.columns:
+        sc_bins = [0, 1, 2, 4, 7, 12, 18, 25, 35, 50, 70, 95, 130, 175, 230, 300, 400, 520, 700, 950, 1300, 1800, 2500, 4000]
+        df_steam["pt_bin"] = pd.cut(df_steam["playtime_at_review_hours"], bins=sc_bins)
+        grp_pt = df_steam.groupby("pt_bin", observed=True).agg(
+            count=("voted_up", "count"),
+            approval=("voted_up", lambda x: round(float(x.mean() * 100), 1)),
+            median_pt=("playtime_at_review_hours", lambda x: round(float(x.median()), 1))
+        ).reset_index()
+
+        max_bin_count = grp_pt["count"].max() if not grp_pt.empty else 35000
+        stage_insights = {
+            "refund": "Refund Zone: Initial setup friction, Social Club login errors, or hardware testing before the 2-hour Steam refund cutoff.",
+            "honeymoon": "Campaign Honeymoon: Peak satisfaction exploring Los Santos, character heists, and open-world freedom with Michael, Franklin & Trevor.",
+            "climax": "Campaign Climax: Completing the Union Depository Big Score and transitioning into initial GTA Online multiplayer activities.",
+            "early_online": "Early Online Empire: High excitement purchasing high-end apartments, initial CEO offices, and 4-player cooperative Heists.",
+            "grind": "Multiplayer Business Meta: Enjoying business payouts while confronting weaponized Freemode griefing (Oppressor Mk II) and vehicle inflation.",
+            "veteran": "Veteran Fatigue: 500+ hour veterans expressing deep love for Los Santos, but fatigue over public lobby modders and missing single-player DLC."
+        }
+
+        for _, r in grp_pt.iterrows():
+            cnt = int(r["count"])
+            app = float(r["approval"])
+            mpt = float(r["median_pt"])
+            rad = round(4.0 + 10.0 * (cnt ** 0.5) / (max_bin_count ** 0.5), 1)
+
+            if mpt < 2.0:
+                stage = "Refund Window (<2h)"
+                color = "rgba(248, 113, 113, 0.85)"
+                border_color = "#f87171"
+                insight = stage_insights["refund"]
+            elif mpt <= 20.0:
+                stage = "Campaign Honeymoon (2-20h)"
+                color = "rgba(52, 211, 153, 0.85)"
+                border_color = "#34d399"
+                insight = stage_insights["honeymoon"]
+            elif mpt <= 50.0:
+                stage = "Campaign Climax (20-50h)"
+                color = "rgba(34, 211, 238, 0.85)"
+                border_color = "#22d3ee"
+                insight = stage_insights["climax"]
+            elif mpt <= 150.0:
+                stage = "Early Online Transition (50-150h)"
+                color = "rgba(96, 165, 250, 0.85)"
+                border_color = "#60a5fa"
+                insight = stage_insights["early_online"]
+            elif mpt <= 500.0:
+                stage = "Multiplayer Business Meta (150-500h)"
+                color = "rgba(251, 191, 36, 0.85)"
+                border_color = "#fbbf24"
+                insight = stage_insights["grind"]
+            else:
+                stage = "Veteran Fatigue & Inflation (500h+)"
+                color = "rgba(239, 68, 68, 0.85)"
+                border_color = "#ef4444"
+                insight = stage_insights["veteran"]
+
+            playtime_scatter.append({
+                "x": mpt,
+                "y": app,
+                "r": rad,
+                "count": cnt,
+                "stage": stage,
+                "color": color,
+                "border_color": border_color,
+                "insight": insight
+            })
+
     # Process monthly timeline
     timeline_records = []
     milestone_list = []
@@ -763,6 +832,7 @@ def build_web_bundle():
         "milestones": milestone_list,
         "top_outlets": top_outlets,
         "playtime_distribution": playtime_stats,
+        "playtime_scatter": playtime_scatter,
         "consensus": full_consensus,
         "period_reviews": period_reviews,
     }

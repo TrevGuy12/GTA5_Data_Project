@@ -1060,22 +1060,139 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Populate Playtime Bars
-  const playtimeContainer = document.getElementById("playtime-bars");
-  if (playtimeContainer && data.playtime_distribution) {
-    playtimeContainer.innerHTML = data.playtime_distribution.map(item => {
-      return `
-        <div class="space-y-1">
-          <div class="flex justify-between text-xs font-mono">
-            <span class="text-slate-300 font-medium">${item.bracket}</span>
-            <span class="text-blue-400 font-bold">${item.approval_pct}% <span class="text-slate-500 font-normal">(${item.count.toLocaleString()})</span></span>
-          </div>
-          <div class="w-full bg-slate-800 rounded-full h-2 overflow-hidden">
-            <div class="bg-gradient-to-r from-blue-600 to-cyan-400 h-2 rounded-full" style="width: ${item.approval_pct}%"></div>
-          </div>
-        </div>
-      `;
-    }).join("");
+  // Playtime vs. Sentiment Paradox Scatter Chart
+  function initPlaytimeScatterChart() {
+    const canvas = document.getElementById("playtimeScatterChart");
+    if (!canvas || !data.playtime_scatter) return;
+    const scatterCtx = canvas.getContext("2d");
+    const scatterData = data.playtime_scatter;
+    const curvePoints = scatterData.map(d => ({ x: d.x, y: d.y }));
+
+    new Chart(scatterCtx, {
+      type: "scatter",
+      data: {
+        datasets: [
+          {
+            type: "line",
+            label: "Sentiment Trajectory",
+            data: curvePoints,
+            borderColor: "rgba(34, 211, 238, 0.7)",
+            borderWidth: 2,
+            borderDash: [4, 4],
+            tension: 0.35,
+            fill: false,
+            pointRadius: 0,
+            pointHoverRadius: 0,
+            order: 2,
+          },
+          {
+            type: "bubble",
+            label: "Review Volume Cohorts",
+            data: scatterData.map(d => ({
+              x: d.x,
+              y: d.y,
+              r: d.r,
+              count: d.count,
+              stage: d.stage,
+              color: d.color,
+              insight: d.insight
+            })),
+            backgroundColor: scatterData.map(d => d.color),
+            borderColor: scatterData.map(d => d.border_color),
+            borderWidth: 1.5,
+            hoverBorderColor: "#ffffff",
+            hoverBorderWidth: 2.5,
+            order: 1,
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        animation: { duration: 600 },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            backgroundColor: "rgba(15, 23, 42, 0.95)",
+            titleColor: "#ffffff",
+            bodyColor: "#94a3b8",
+            borderColor: "rgba(34, 211, 238, 0.4)",
+            borderWidth: 1,
+            padding: 12,
+            boxPadding: 6,
+            cornerRadius: 12,
+            titleFont: { family: "monospace", size: 12, weight: "bold" },
+            bodyFont: { size: 11 },
+            callbacks: {
+              title: (items) => {
+                if (!items.length) return "";
+                const raw = items[0].raw;
+                return raw.stage || `${raw.x}h Playtime`;
+              },
+              label: (item) => {
+                const raw = item.raw;
+                if (!raw || raw.count === undefined) return null;
+                return [
+                  `⏱️ Median Playtime: ${raw.x >= 100 ? raw.x.toFixed(0) : raw.x.toFixed(1)} hrs`,
+                  `👍 Approval Rating: ${raw.y}% Positive`,
+                  `👥 Review Volume: ${raw.count.toLocaleString()} submissions`
+                ];
+              },
+              afterBody: (items) => {
+                if (!items.length) return "";
+                const raw = items[0].raw;
+                return raw && raw.insight ? `\n💡 ${raw.insight}` : "";
+              }
+            },
+            filter: (item) => {
+              return item.datasetIndex === 1;
+            }
+          }
+        },
+        scales: {
+          x: {
+            type: "logarithmic",
+            min: 0.4,
+            max: 4200,
+            title: {
+              display: true,
+              text: "Playtime at Review (Hours, Log Scale)",
+              color: "#64748b",
+              font: { family: "monospace", size: 10 }
+            },
+            grid: { color: "rgba(255, 255, 255, 0.05)", drawBorder: false },
+            ticks: {
+              color: "#94a3b8",
+              font: { family: "monospace", size: 10 },
+              callback: function(val) {
+                const standardTicks = [1, 5, 20, 50, 100, 300, 1000, 3000];
+                if (standardTicks.includes(val)) {
+                  return val >= 1000 ? `${val / 1000}k hrs` : `${val}h`;
+                }
+                return "";
+              }
+            }
+          },
+          y: {
+            min: 50,
+            max: 100,
+            title: {
+              display: true,
+              text: "Approval %",
+              color: "#64748b",
+              font: { family: "monospace", size: 10 }
+            },
+            grid: { color: "rgba(255, 255, 255, 0.05)", drawBorder: false },
+            ticks: {
+              color: "#94a3b8",
+              font: { family: "monospace", size: 10 },
+              stepSize: 10,
+              callback: (val) => `${val}%`
+            }
+          }
+        }
+      }
+    });
   }
 
   // Populate Top Outlets Table
@@ -1138,9 +1255,10 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Initialize dropdowns and chart
+  // Initialize dropdowns, charts, and consensus
   populateMonthDropdown("all");
   initChart();
+  initPlaytimeScatterChart();
   updateConsensusCard("all", "all");
 
   // Set default inspector to 2017-06 (The iconic review bomb)
