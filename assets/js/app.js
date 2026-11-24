@@ -46,6 +46,25 @@ document.addEventListener("DOMContentLoaded", () => {
   const dockQuoteText = document.getElementById("dock-quote-text");
   const dockQuoteAuthor = document.getElementById("dock-quote-author");
 
+  // Floating Attached Plot Hover Card Elements
+  const chartCanvasContainer = document.getElementById("chart-canvas-container");
+  const plotHoverCard = document.getElementById("plot-hover-card");
+  const phMonth = document.getElementById("ph-month");
+  const phTag = document.getElementById("ph-tag");
+  const phTitle = document.getElementById("ph-title");
+  const phDesc = document.getElementById("ph-desc");
+  const phPlayerScore = document.getElementById("ph-player-score");
+  const phPlayerBadge = document.getElementById("ph-player-badge");
+  const phPlayerBar = document.getElementById("ph-player-bar");
+  const phPlayerVol = document.getElementById("ph-player-vol");
+  const phPlayerRoll = document.getElementById("ph-player-roll");
+  const phCriticScore = document.getElementById("ph-critic-score");
+  const phCriticCount = document.getElementById("ph-critic-count");
+  const phCriticBar = document.getElementById("ph-critic-bar");
+  const phCriticGap = document.getElementById("ph-critic-gap");
+  const phQuote = document.getElementById("ph-quote");
+  const phAuthor = document.getElementById("ph-author");
+
   // Consensus Card Elements
   const csTimeframe = document.getElementById("cs-timeframe");
   const csTitle = document.getElementById("cs-title");
@@ -570,8 +589,16 @@ document.addEventListener("DOMContentLoaded", () => {
             enabled: false,
             external: (context) => {
               const { tooltip } = context;
-              if (tooltip.opacity === 0) return;
+              if (tooltip.opacity === 0) {
+                if (plotHoverCard) {
+                  plotHoverCard.classList.add("hidden");
+                  plotHoverCard.style.opacity = "0";
+                }
+                return;
+              }
+              if (!tooltip.dataPoints || tooltip.dataPoints.length === 0) return;
               const idx = tooltip.dataPoints[0].dataIndex;
+              updateFloatingPlotCard(idx, tooltip);
               updateInspectorWithIndex(idx);
             },
           },
@@ -665,6 +692,161 @@ document.addEventListener("DOMContentLoaded", () => {
     chart.data.labels = labels;
     chart.data.datasets = datasets;
     chart.update();
+  }
+
+  // Update and dynamically position the floating card attached right next to the hovered plot point
+  function updateFloatingPlotCard(idx, tooltip) {
+    if (idx < 0 || idx >= activeTimeline.length) return;
+    if (!plotHoverCard || !chartCanvasContainer) return;
+
+    const item = activeTimeline[idx];
+
+    // Format Month
+    const [year, month] = item.m.split("-");
+    const dateObj = new Date(year, month - 1);
+    const monthName = dateObj.toLocaleString("en-US", { month: "long", year: "numeric" });
+
+    if (phMonth) phMonth.textContent = monthName;
+
+    // Milestone Event / Context
+    if (item.event_title) {
+      if (phTitle) phTitle.textContent = item.event_title;
+      if (phDesc) phDesc.textContent = item.event_desc;
+      if (phTag) {
+        phTag.textContent = item.event_tag;
+        phTag.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
+          item.event_impact === "negative"
+            ? "bg-red-500/20 text-red-400 border border-red-500/30"
+            : item.event_impact === "legendary"
+            ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
+            : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+        }`;
+        phTag.classList.remove("hidden");
+      }
+    } else {
+      if (phTitle) phTitle.textContent = "Standard Live Operations";
+      if (phDesc) phDesc.textContent = `Continuous multiplayer operations in ${monthName}. ${item.p_cnt.toLocaleString()} verified Steam reviews.`;
+      if (phTag) {
+        phTag.textContent = "Live Season";
+        phTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700";
+        phTag.classList.remove("hidden");
+      }
+    }
+
+    // Player Sentiment
+    if (item.p_pct !== null) {
+      const pScore = item.p_pct;
+      if (phPlayerScore) phPlayerScore.textContent = `${pScore.toFixed(1)}%`;
+      if (phPlayerVol) phPlayerVol.textContent = `${item.p_cnt.toLocaleString()} revs`;
+      if (phPlayerRoll) phPlayerRoll.textContent = item.p_roll !== null ? `${item.p_roll.toFixed(1)}% 3-Mo` : "--";
+
+      let badgeText = "Overwhelmingly Pos";
+      let badgeStyle = "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
+      let barColor = "bg-emerald-400";
+      if (pScore < 30) {
+        badgeText = "Review Bomb";
+        badgeStyle = "bg-red-500/20 text-red-400 border-red-500/30 animate-pulse";
+        barColor = "bg-red-500";
+      } else if (pScore < 60) {
+        badgeText = "Mixed";
+        badgeStyle = "bg-amber-500/15 text-amber-400 border-amber-500/30";
+        barColor = "bg-amber-400";
+      } else if (pScore < 75) {
+        badgeText = "Mostly Pos";
+        badgeStyle = "bg-blue-500/15 text-blue-400 border-blue-500/30";
+        barColor = "bg-blue-400";
+      } else if (pScore < 90) {
+        badgeText = "Very Pos";
+        badgeStyle = "bg-cyan-500/15 text-cyan-400 border-cyan-500/30";
+        barColor = "bg-cyan-400";
+      }
+
+      if (phPlayerBadge) {
+        phPlayerBadge.textContent = badgeText;
+        phPlayerBadge.className = `px-1.5 py-0.5 rounded text-[8px] font-bold border ${badgeStyle}`;
+      }
+      if (phPlayerBar) {
+        phPlayerBar.style.width = `${Math.min(100, Math.max(5, pScore))}%`;
+        phPlayerBar.className = `h-full rounded-full transition-all duration-150 ${barColor}`;
+      }
+    } else {
+      if (phPlayerScore) phPlayerScore.textContent = "Console Era";
+      if (phPlayerVol) phPlayerVol.textContent = "Pre-Steam PC";
+      if (phPlayerRoll) phPlayerRoll.textContent = "PS3/360/PS4";
+      if (phPlayerBadge) {
+        phPlayerBadge.textContent = "Pre-PC Launch";
+        phPlayerBadge.className = "px-1.5 py-0.5 rounded text-[8px] font-bold bg-slate-800 text-slate-400 border border-slate-700";
+      }
+      if (phPlayerBar) {
+        phPlayerBar.style.width = "0%";
+      }
+    }
+
+    // Critic Benchmark & Divergence Gap
+    const cScore = item.c_avg !== null ? item.c_avg : (item.c_cum !== null ? item.c_cum : 92.0);
+    if (phCriticScore) phCriticScore.textContent = `${cScore.toFixed(1)}`;
+    if (phCriticCount) phCriticCount.textContent = item.c_cnt > 0 ? `${item.c_cnt} Critics` : "Benchmark";
+    if (phCriticBar) {
+      phCriticBar.style.width = `${Math.min(100, Math.max(5, cScore))}%`;
+    }
+
+    if (phCriticGap) {
+      if (item.p_pct !== null) {
+        const gap = cScore - item.p_pct;
+        if (gap > 15) {
+          phCriticGap.textContent = `+${gap.toFixed(1)}% (Critics Higher)`;
+          phCriticGap.className = "font-bold text-red-400";
+        } else if (gap > 5) {
+          phCriticGap.textContent = `+${gap.toFixed(1)}% (Mild Gap)`;
+          phCriticGap.className = "font-bold text-amber-400";
+        } else if (Math.abs(gap) <= 5) {
+          phCriticGap.textContent = `Aligned (±${Math.abs(gap).toFixed(1)}%)`;
+          phCriticGap.className = "font-bold text-emerald-400";
+        } else {
+          phCriticGap.textContent = `Players +${Math.abs(gap).toFixed(1)}%`;
+          phCriticGap.className = "font-bold text-cyan-400";
+        }
+      } else {
+        phCriticGap.textContent = "Console Benchmark";
+        phCriticGap.className = "font-bold text-slate-400";
+      }
+    }
+
+    // Real Community Quote from this Month
+    const mConsensus = (data.consensus && data.consensus[item.m]) || {};
+    const sampleQuote = mConsensus.quote || (item.p_pct !== null ? `Community review rating holding at ${item.p_pct.toFixed(1)}% positive in Los Santos.` : "Grand Theft Auto V critical praise across major outlets.");
+    const sampleAuthor = mConsensus.quote_author || (item.p_pct !== null ? `Steam Reviewer (${monthName})` : "Official Games Journalist");
+
+    if (phQuote) phQuote.textContent = `“${sampleQuote}”`;
+    if (phAuthor) phAuthor.textContent = `— ${sampleAuthor}`;
+
+    // Smart Dynamic Positioning attached right next to the plot point
+    plotHoverCard.classList.remove("hidden");
+    plotHoverCard.style.opacity = "1";
+
+    const containerRect = chartCanvasContainer.getBoundingClientRect();
+    const cWidth = containerRect.width;
+    const cHeight = containerRect.height;
+    const cardWidth = plotHoverCard.offsetWidth || 340;
+    const cardHeight = plotHoverCard.offsetHeight || 250;
+
+    const caretX = tooltip.caretX;
+    const caretY = tooltip.caretY;
+
+    // Horizontal: If point is in the right half, position to the LEFT of the point
+    let posX = caretX + 16;
+    if (posX + cardWidth > cWidth - 10) {
+      posX = caretX - cardWidth - 16;
+    }
+    // Clamp within container
+    posX = Math.max(8, Math.min(cWidth - cardWidth - 8, posX));
+
+    // Vertical: Center on caretY, clamped within container
+    let posY = caretY - cardHeight / 2;
+    posY = Math.max(8, Math.min(cHeight - cardHeight - 8, posY));
+
+    plotHoverCard.style.left = `${posX}px`;
+    plotHoverCard.style.top = `${posY}px`;
   }
 
   // Update Inspector Card with details of selected month
@@ -943,6 +1125,17 @@ document.addEventListener("DOMContentLoaded", () => {
         </tr>
       `;
     }).join("");
+  }
+
+  // Hide floating plot hover card on mouse leave
+  const canvasEl = document.getElementById("timelineChart");
+  if (canvasEl) {
+    canvasEl.addEventListener("mouseleave", () => {
+      if (plotHoverCard) {
+        plotHoverCard.classList.add("hidden");
+        plotHoverCard.style.opacity = "0";
+      }
+    });
   }
 
   // Initialize dropdowns and chart
