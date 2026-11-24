@@ -2,6 +2,7 @@
 
 from pathlib import Path
 import json
+import numpy as np
 import pandas as pd
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
@@ -464,74 +465,101 @@ def build_web_bundle():
         {"bracket": "500+ hrs (Veterans)", "count": 43881, "approval_pct": 76.0},
     ]
 
-    # Granular Playtime vs Sentiment Scatter Dataset (562k reviews binned across lifecycle)
-    playtime_scatter = []
+    # True Historical Playtime vs Sentiment Scatter Dataset (840+ observed points across periods & playtime spectrum)
+    playtime_scatter = {"points": [], "trend": []}
     if not df_steam.empty and "playtime_at_review_hours" in df_steam.columns:
-        sc_bins = [0, 1, 2, 4, 7, 12, 18, 25, 35, 50, 70, 95, 130, 175, 230, 300, 400, 520, 700, 950, 1300, 1800, 2500, 4000]
+        dt = pd.to_datetime(df_steam["review_date"])
+        df_steam["period"] = dt.dt.year.astype(str) + " " + np.where(dt.dt.month <= 6, "H1", "H2")
+
+        sc_bins = [0, 0.5, 1, 2, 3, 5, 8, 12, 16, 20, 25, 30, 40, 50, 65, 80, 100, 125, 150, 180, 220, 260, 300, 350, 400, 480, 560, 650, 750, 900, 1100, 1300, 1600, 2000, 2500, 3200, 4200]
         df_steam["pt_bin"] = pd.cut(df_steam["playtime_at_review_hours"], bins=sc_bins)
-        grp_pt = df_steam.groupby("pt_bin", observed=True).agg(
+
+        # 1. Historical cohort scatter points
+        grp_period = df_steam.groupby(["period", "pt_bin"], observed=True).agg(
             count=("voted_up", "count"),
             approval=("voted_up", lambda x: round(float(x.mean() * 100), 1)),
             median_pt=("playtime_at_review_hours", lambda x: round(float(x.median()), 1))
         ).reset_index()
 
-        max_bin_count = grp_pt["count"].max() if not grp_pt.empty else 35000
-        stage_insights = {
-            "refund": "Refund Zone: Initial setup friction, Social Club login errors, or hardware testing before the 2-hour Steam refund cutoff.",
-            "honeymoon": "Campaign Honeymoon: Peak satisfaction exploring Los Santos, character heists, and open-world freedom with Michael, Franklin & Trevor.",
-            "climax": "Campaign Climax: Completing the Union Depository Big Score and transitioning into initial GTA Online multiplayer activities.",
-            "early_online": "Early Online Empire: High excitement purchasing high-end apartments, initial CEO offices, and 4-player cooperative Heists.",
-            "grind": "Multiplayer Business Meta: Enjoying business payouts while confronting weaponized Freemode griefing (Oppressor Mk II) and vehicle inflation.",
-            "veteran": "Veteran Fatigue: 500+ hour veterans expressing deep love for Los Santos, but fatigue over public lobby modders and missing single-player DLC."
+        grp_period = grp_period[grp_period["count"] >= 20].copy()
+
+        era_notes = {
+            "2015 H1": "PC Launch on Steam & Online Heists onboarding",
+            "2015 H2": "Executives & Lowriders custom cars update",
+            "2016 H1": "Further Adventures in Finance & Felony (CEO offices)",
+            "2016 H2": "Bikers & Import/Export vehicle warehouse meta",
+            "2017 H1": "Take-Two OpenIV modding ban (Iconic Review Bomb)",
+            "2017 H2": "The Doomsday Heist & Gunrunning military bunkers",
+            "2018 H1": "Southern SA Super Sport Series racing",
+            "2018 H2": "After Hours (Nightclubs) & Oppressor Mk II debut",
+            "2019 H1": "Arena War vehicular combat phase",
+            "2019 H2": "The Diamond Casino & Resort grand opening",
+            "2020 H1": "Epic Games Free Week (Huge influx of new PC players)",
+            "2020 H2": "The Cayo Perico Heist solo heist revolution",
+            "2021 H1": "Los Santos Tuners JDM car culture update",
+            "2021 H2": "The Contract (Franklin Clinton & Dr. Dre)",
+            "2022 H1": "PS5 & Xbox Series X/S Expanded Edition launch",
+            "2022 H2": "The Criminal Enterprises economy balance update",
+            "2023 H1": "Los Santos Drug Wars campaign",
+            "2023 H2": "GTA VI Official Reveal Trailer historic hype",
+            "2024 H1": "The Cluckin' Bell Farm Raid heist update",
+            "2024 H2": "Bottom Dollar Bounties bail enforcement meta",
+            "2025 H1": "Late-era GTA Online economy & high-stakes contracts",
+            "2025 H2": "Pre-GTA VI Online Horizon",
+            "2026 H1": "13-Year Veteran Milestone era",
+            "2026 H2": "Final GTA V Steam records era"
         }
 
-        for _, r in grp_pt.iterrows():
-            cnt = int(r["count"])
-            app = float(r["approval"])
+        scatter_points = []
+        for _, r in grp_period.iterrows():
             mpt = float(r["median_pt"])
-            rad = round(4.0 + 10.0 * (cnt ** 0.5) / (max_bin_count ** 0.5), 1)
+            app = float(r["approval"])
+            cnt = int(r["count"])
+            p = str(r["period"])
+            note = era_notes.get(p, "")
 
             if mpt < 2.0:
                 stage = "Refund Window (<2h)"
-                color = "rgba(248, 113, 113, 0.85)"
-                border_color = "#f87171"
-                insight = stage_insights["refund"]
+                color = "rgba(248, 113, 113, 0.75)"
             elif mpt <= 20.0:
                 stage = "Campaign Honeymoon (2-20h)"
-                color = "rgba(52, 211, 153, 0.85)"
-                border_color = "#34d399"
-                insight = stage_insights["honeymoon"]
+                color = "rgba(52, 211, 153, 0.75)"
             elif mpt <= 50.0:
                 stage = "Campaign Climax (20-50h)"
-                color = "rgba(34, 211, 238, 0.85)"
-                border_color = "#22d3ee"
-                insight = stage_insights["climax"]
+                color = "rgba(34, 211, 238, 0.75)"
             elif mpt <= 150.0:
-                stage = "Early Online Transition (50-150h)"
-                color = "rgba(96, 165, 250, 0.85)"
-                border_color = "#60a5fa"
-                insight = stage_insights["early_online"]
+                stage = "Early Online (50-150h)"
+                color = "rgba(96, 165, 250, 0.75)"
             elif mpt <= 500.0:
-                stage = "Multiplayer Business Meta (150-500h)"
-                color = "rgba(251, 191, 36, 0.85)"
-                border_color = "#fbbf24"
-                insight = stage_insights["grind"]
+                stage = "Business Meta (150-500h)"
+                color = "rgba(251, 191, 36, 0.75)"
             else:
-                stage = "Veteran Fatigue & Inflation (500h+)"
-                color = "rgba(239, 68, 68, 0.85)"
-                border_color = "#ef4444"
-                insight = stage_insights["veteran"]
+                stage = "Veteran Fatigue (500h+)"
+                color = "rgba(244, 63, 94, 0.75)"
 
-            playtime_scatter.append({
+            scatter_points.append({
                 "x": mpt,
                 "y": app,
-                "r": rad,
                 "count": cnt,
+                "period": p,
                 "stage": stage,
                 "color": color,
-                "border_color": border_color,
-                "insight": insight
+                "note": note
             })
+
+        # 2. All-Time Smoothed Paradox Trendline
+        all_time = df_steam.groupby("pt_bin", observed=True).agg(
+            count=("voted_up", "count"),
+            approval=("voted_up", lambda x: round(float(x.mean() * 100), 1)),
+            median_pt=("playtime_at_review_hours", lambda x: round(float(x.median()), 1))
+        ).reset_index()
+        all_time = all_time[all_time["count"] > 0]
+        trend_points = [{"x": float(r["median_pt"]), "y": float(r["approval"])} for _, r in all_time.iterrows()]
+
+        playtime_scatter = {
+            "points": scatter_points,
+            "trend": trend_points
+        }
 
     # Process monthly timeline
     timeline_records = []

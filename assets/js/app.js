@@ -1065,43 +1065,38 @@ document.addEventListener("DOMContentLoaded", () => {
     const canvas = document.getElementById("playtimeScatterChart");
     if (!canvas || !data.playtime_scatter) return;
     const scatterCtx = canvas.getContext("2d");
-    const scatterData = data.playtime_scatter;
-    const curvePoints = scatterData.map(d => ({ x: d.x, y: d.y }));
+    const scatterPayload = data.playtime_scatter;
+    const pointsData = scatterPayload.points || [];
+    const trendData = scatterPayload.trend || [];
 
     new Chart(scatterCtx, {
       type: "scatter",
       data: {
         datasets: [
           {
+            type: "scatter",
+            label: "Historical Cohorts (845 Observations)",
+            data: pointsData,
+            pointRadius: 3.5,
+            pointHoverRadius: 6.5,
+            backgroundColor: pointsData.map(d => d.color),
+            borderColor: "rgba(255, 255, 255, 0.35)",
+            borderWidth: 0.8,
+            hoverBorderColor: "#ffffff",
+            hoverBorderWidth: 2,
+            order: 2,
+          },
+          {
             type: "line",
-            label: "Sentiment Trajectory",
-            data: curvePoints,
-            borderColor: "rgba(34, 211, 238, 0.7)",
-            borderWidth: 2,
-            borderDash: [4, 4],
+            label: "Paradox Trajectory",
+            data: trendData,
+            borderColor: "rgba(34, 211, 238, 0.9)",
+            borderWidth: 2.5,
+            borderDash: [5, 4],
             tension: 0.35,
             fill: false,
             pointRadius: 0,
             pointHoverRadius: 0,
-            order: 2,
-          },
-          {
-            type: "bubble",
-            label: "Review Volume Cohorts",
-            data: scatterData.map(d => ({
-              x: d.x,
-              y: d.y,
-              r: d.r,
-              count: d.count,
-              stage: d.stage,
-              color: d.color,
-              insight: d.insight
-            })),
-            backgroundColor: scatterData.map(d => d.color),
-            borderColor: scatterData.map(d => d.border_color),
-            borderWidth: 1.5,
-            hoverBorderColor: "#ffffff",
-            hoverBorderWidth: 2.5,
             order: 1,
           }
         ]
@@ -1127,36 +1122,42 @@ document.addEventListener("DOMContentLoaded", () => {
               title: (items) => {
                 if (!items.length) return "";
                 const raw = items[0].raw;
-                return raw.stage || `${raw.x}h Playtime`;
+                if (!raw) return "";
+                return raw.period ? `${raw.period} • ${raw.stage}` : "Paradox Trajectory";
               },
               label: (item) => {
                 const raw = item.raw;
-                if (!raw || raw.count === undefined) return null;
+                if (!raw || raw.count === undefined) {
+                  return [
+                    `⏱️ Playtime: ${raw.x >= 100 ? raw.x.toFixed(0) : raw.x.toFixed(1)} hrs`,
+                    `📈 Paradox Trend: ${raw.y}% Approval`
+                  ];
+                }
                 return [
                   `⏱️ Median Playtime: ${raw.x >= 100 ? raw.x.toFixed(0) : raw.x.toFixed(1)} hrs`,
                   `👍 Approval Rating: ${raw.y}% Positive`,
-                  `👥 Review Volume: ${raw.count.toLocaleString()} submissions`
+                  `👥 Sampled Reviews: ${raw.count.toLocaleString()} submissions`
                 ];
               },
               afterBody: (items) => {
                 if (!items.length) return "";
                 const raw = items[0].raw;
-                return raw && raw.insight ? `\n💡 ${raw.insight}` : "";
+                return raw && raw.note ? `\n💡 ${raw.note}` : "";
               }
             },
             filter: (item) => {
-              return item.datasetIndex === 1;
+              return item.datasetIndex === 0;
             }
           }
         },
         scales: {
           x: {
             type: "logarithmic",
-            min: 0.4,
-            max: 4200,
+            min: 0.2,
+            max: 4500,
             title: {
               display: true,
-              text: "Playtime at Review (Hours, Log Scale)",
+              text: "Playtime at Review (Hours, Logarithmic Scale)",
               color: "#64748b",
               font: { family: "monospace", size: 10 }
             },
@@ -1165,7 +1166,7 @@ document.addEventListener("DOMContentLoaded", () => {
               color: "#94a3b8",
               font: { family: "monospace", size: 10 },
               callback: function(val) {
-                const standardTicks = [1, 5, 20, 50, 100, 300, 1000, 3000];
+                const standardTicks = [0.5, 1, 5, 20, 50, 100, 300, 1000, 3000];
                 if (standardTicks.includes(val)) {
                   return val >= 1000 ? `${val / 1000}k hrs` : `${val}h`;
                 }
@@ -1174,7 +1175,7 @@ document.addEventListener("DOMContentLoaded", () => {
             }
           },
           y: {
-            min: 50,
+            min: 20,
             max: 100,
             title: {
               display: true,
