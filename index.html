@@ -89,11 +89,41 @@
     .hud-title {
       letter-spacing: 0.05em;
     }
+
+    /* Apple Blurred Glass System (Light Mode: Silica Frosted Glass) */
     .hud-card {
       position: relative;
-      background: #ffffff;
-      border: 1px solid rgba(0, 0, 0, 0.08);
-      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.05), 0 2px 6px -1px rgba(0, 0, 0, 0.03);
+      background: rgba(255, 255, 255, 0.74) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(190%) contrast(102%) !important;
+      backdrop-filter: blur(20px) saturate(190%) contrast(102%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.82) !important;
+      box-shadow: 
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.95),
+        inset 0 -1px 1px 0 rgba(0, 0, 0, 0.02),
+        0 10px 30px -4px rgba(0, 0, 0, 0.06),
+        0 4px 12px -2px rgba(0, 0, 0, 0.03) !important;
+    }
+    .bg-white {
+      background-color: rgba(255, 255, 255, 0.52) !important;
+      -webkit-backdrop-filter: blur(16px) saturate(180%) !important;
+      backdrop-filter: blur(16px) saturate(180%) !important;
+    }
+    .bg-stone-50 {
+      background-color: rgba(255, 255, 255, 0.42) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+      backdrop-filter: blur(12px) saturate(180%) !important;
+    }
+    .bg-stone-100 {
+      background-color: rgba(240, 240, 244, 0.58) !important;
+      -webkit-backdrop-filter: blur(12px) saturate(180%) !important;
+      backdrop-filter: blur(12px) saturate(180%) !important;
+    }
+    header {
+      background-color: rgba(255, 255, 255, 0.74) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+      backdrop-filter: blur(24px) saturate(200%) !important;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.85) !important;
+      box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.04) !important;
     }
     .hud-corner {
       position: relative;
@@ -166,27 +196,45 @@
     html.dark body {
       color: #f4f4f5 !important;
     }
+    footer {
+      background-color: rgba(255, 255, 255, 0.65) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(180%) !important;
+      backdrop-filter: blur(20px) saturate(180%) !important;
+      border-top: 1px solid rgba(255, 255, 255, 0.8) !important;
+    }
     html.dark header {
-      background-color: rgba(9, 11, 16, 0.95) !important;
-      border-bottom-color: rgba(255, 255, 255, 0.1) !important;
+      background-color: rgba(10, 13, 20, 0.74) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(200%) !important;
+      backdrop-filter: blur(24px) saturate(200%) !important;
+      border-bottom-color: rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 0 8px 32px -4px rgba(0, 0, 0, 0.65) !important;
     }
     html.dark footer {
-      background-color: #08090d !important;
-      border-top-color: rgba(255, 255, 255, 0.1) !important;
+      background-color: rgba(10, 12, 18, 0.72) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+      backdrop-filter: blur(20px) saturate(190%) !important;
+      border-top-color: rgba(255, 255, 255, 0.12) !important;
       color: #a1a1aa !important;
     }
+    /* Apple Blurred Glass System (Dark Mode: Diamond VIP Frosted Glass) */
     html.dark .hud-card {
-      background: linear-gradient(180deg, rgba(20, 23, 31, 0.98) 0%, rgba(12, 14, 19, 0.99) 100%) !important;
-      border-color: rgba(255, 255, 255, 0.09) !important;
-      box-shadow: 0 14px 38px -10px rgba(0, 0, 0, 0.88) !important;
+      background: rgba(14, 17, 26, 0.74) !important;
+      -webkit-backdrop-filter: blur(24px) saturate(200%) contrast(108%) !important;
+      backdrop-filter: blur(24px) saturate(200%) contrast(108%) !important;
+      border: 1px solid rgba(255, 255, 255, 0.12) !important;
+      box-shadow: 
+        inset 0 1px 1px 0 rgba(255, 255, 255, 0.20),
+        inset 0 -1px 1px 0 rgba(0, 0, 0, 0.5),
+        0 18px 48px -8px rgba(0, 0, 0, 0.8),
+        0 6px 16px -2px rgba(0, 0, 0, 0.5) !important;
     }
     html.dark #bg-landscape-img {
-      filter: saturate(1.4) contrast(1.15) brightness(0.65) !important;
+      filter: saturate(1.5) contrast(1.2) brightness(0.9) !important;
       mix-blend-mode: screen !important;
-      opacity: 0.20 !important;
+      opacity: 0.32 !important;
     }
     html.dark #bg-landscape > div {
-      background: linear-gradient(to bottom, rgba(8,9,13,0.1), rgba(8,9,13,0.5), rgba(8,9,13,0.95)) !important;
+      background: linear-gradient(to bottom, rgba(8,9,13,0.05), rgba(8,9,13,0.35), rgba(8,9,13,0.85)) !important;
     }
     html.dark .text-stone-950 { color: #ffffff !important; }
     html.dark .text-stone-900 { color: #f4f4f5 !important; }
@@ -276,12 +324,28 @@
       text-shadow: 0 0 12px rgba(255, 77, 77, 0.9), 0 0 24px rgba(255, 77, 77, 0.5) !important;
     }
 
-    html.dark .bg-white { background-color: #12141c !important; }
-    html.dark .bg-stone-50 { background-color: rgba(16, 18, 25, 0.9) !important; }
-    html.dark .bg-stone-50\/70, html.dark .bg-stone-50\/80, html.dark .bg-stone-50\/40 { background-color: rgba(16, 18, 25, 0.8) !important; }
-    html.dark .bg-stone-100 { background-color: #181b26 !important; }
-    html.dark .bg-stone-100\/70, html.dark .bg-stone-100\/80, html.dark .bg-stone-100\/90 { background-color: #141722 !important; }
-    html.dark .bg-stone-200 { background-color: #272a38 !important; }
+    html.dark .bg-white {
+      background-color: rgba(18, 22, 34, 0.58) !important;
+      -webkit-backdrop-filter: blur(20px) saturate(190%) !important;
+      backdrop-filter: blur(20px) saturate(190%) !important;
+    }
+    html.dark .bg-stone-50,
+    html.dark .bg-stone-50\/70,
+    html.dark .bg-stone-50\/80,
+    html.dark .bg-stone-50\/40 {
+      background-color: rgba(22, 26, 38, 0.48) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      backdrop-filter: blur(16px) !important;
+    }
+    html.dark .bg-stone-100,
+    html.dark .bg-stone-100\/70,
+    html.dark .bg-stone-100\/80,
+    html.dark .bg-stone-100\/90 {
+      background-color: rgba(20, 24, 36, 0.52) !important;
+      -webkit-backdrop-filter: blur(16px) !important;
+      backdrop-filter: blur(16px) !important;
+    }
+    html.dark .bg-stone-200 { background-color: rgba(39, 42, 56, 0.65) !important; }
     html.dark .border-stone-100 { border-color: rgba(255, 255, 255, 0.06) !important; }
     html.dark .border-stone-200 { border-color: rgba(255, 255, 255, 0.1) !important; }
     html.dark .border-stone-200\/60, html.dark .border-stone-200\/70, html.dark .border-stone-200\/80, html.dark .border-stone-200\/90 { border-color: rgba(255, 255, 255, 0.08) !important; }
@@ -307,16 +371,24 @@
 
     /* Carousel Edge Vignettes (prevents white artifacting in dark mode) */
     .carousel-vignette-left {
-      background: linear-gradient(to right, rgba(247, 246, 242, 0.95) 0%, rgba(247, 246, 242, 0) 100%);
+      background: linear-gradient(to right, rgba(247, 246, 242, 0.90) 0%, rgba(247, 246, 242, 0) 100%);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
     .carousel-vignette-right {
-      background: linear-gradient(to left, rgba(247, 246, 242, 0.95) 0%, rgba(247, 246, 242, 0) 100%);
+      background: linear-gradient(to left, rgba(247, 246, 242, 0.90) 0%, rgba(247, 246, 242, 0) 100%);
+      -webkit-backdrop-filter: blur(8px);
+      backdrop-filter: blur(8px);
     }
     html.dark .carousel-vignette-left {
-      background: linear-gradient(to right, rgba(16, 18, 25, 0.98) 0%, rgba(16, 18, 25, 0) 100%) !important;
+      background: linear-gradient(to right, rgba(14, 17, 26, 0.90) 0%, rgba(14, 17, 26, 0) 100%) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      backdrop-filter: blur(8px) !important;
     }
     html.dark .carousel-vignette-right {
-      background: linear-gradient(to left, rgba(16, 18, 25, 0.98) 0%, rgba(16, 18, 25, 0) 100%) !important;
+      background: linear-gradient(to left, rgba(14, 17, 26, 0.90) 0%, rgba(14, 17, 26, 0) 100%) !important;
+      -webkit-backdrop-filter: blur(8px) !important;
+      backdrop-filter: blur(8px) !important;
     }
 
     /* Slider Wheel Thumb in Dark Mode */
@@ -353,10 +425,10 @@
       id="bg-landscape-img"
       src="assets/images/los-santos-clean.jpg" 
       alt="Los Santos Skyline Sunset Vista" 
-      class="w-full h-full object-cover object-top opacity-[0.28] mix-blend-multiply filter saturate-[1.25] contrast-[1.08] transition-opacity duration-300"
+      class="w-full h-full object-cover object-top opacity-[0.35] mix-blend-multiply filter saturate-[1.3] contrast-[1.1] transition-opacity duration-300"
     />
     <!-- Subtle gradient wash to melt softly into the warm linen canvas -->
-    <div class="absolute inset-0 bg-gradient-to-b from-[#f7f6f2]/0 via-[#f7f6f2]/20 to-[#f7f6f2]/75 pointer-events-none"></div>
+    <div class="absolute inset-0 bg-gradient-to-b from-[#f7f6f2]/0 via-[#f7f6f2]/15 to-[#f7f6f2]/60 pointer-events-none"></div>
   </div>
 
   <!-- TOP NAVBAR (Executive Intelligence & Telemetry Header) -->
