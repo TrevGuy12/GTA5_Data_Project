@@ -666,24 +666,6 @@
         </div>
       </div>
 
-      <!-- Scrubber Mini-Track (Clickable timeline pips) -->
-      <div class="relative py-1">
-        <div id="milestone-track" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none px-1">
-          <!-- Populated dynamically by app.js: clickable date chips -->
-        </div>
-      </div>
-
-      <!-- Slidable Cards Viewport -->
-      <div class="relative w-full overflow-hidden">
-        <!-- Subtle gradient vignettes on edges to enhance depth -->
-        <div class="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-surfaceCard to-transparent z-20"></div>
-        <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-surfaceCard to-transparent z-20"></div>
-
-        <div id="milestone-slider" class="flex items-stretch gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-8 sm:px-20 scrollbar-none" style="scrollbar-width: none; -ms-overflow-style: none;">
-          <!-- Populated dynamically by app.js -->
-        </div>
-      </div>
-
       <!-- Interactive Pull Scroll Wheel / Jog Bar -->
       <div id="milestone-wheel-container" class="bg-slate-950/80 rounded-2xl border border-slate-800/80 p-3 sm:p-4 space-y-2">
         <div class="flex items-center justify-between text-xs font-mono">
@@ -719,6 +701,24 @@
             style="background: linear-gradient(90deg, rgba(34,211,238,0.2) 0%, rgba(34,211,238,0.05) 100%);"
             aria-label="Timeline pull scroll wheel"
           />
+        </div>
+      </div>
+
+      <!-- Slidable Cards Viewport -->
+      <div class="relative w-full overflow-hidden">
+        <!-- Subtle gradient vignettes on edges to enhance depth -->
+        <div class="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-surfaceCard to-transparent z-20"></div>
+        <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-surfaceCard to-transparent z-20"></div>
+
+        <div id="milestone-slider" class="flex items-stretch gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-8 sm:px-20 scrollbar-none" style="scrollbar-width: none; -ms-overflow-style: none;">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Scrubber Mini-Track (Clickable timeline pips / dates) -->
+      <div class="relative py-1">
+        <div id="milestone-track" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none px-1">
+          <!-- Populated dynamically by app.js: clickable date chips -->
         </div>
       </div>
 
