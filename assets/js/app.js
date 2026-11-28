@@ -1258,7 +1258,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 font-bold">🚀 MAJOR EXPANSION</span>`;
 
       return `
-        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-stone-200 p-5 flex flex-col justify-between cursor-pointer select-none shadow-md" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
+        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-stone-200 p-5 flex flex-col justify-between cursor-pointer select-none shadow-md" style="will-change: transform, opacity; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
           
           <!-- Card Header -->
           <div class="space-y-3">
@@ -1348,9 +1348,12 @@ document.addEventListener("DOMContentLoaded", () => {
       const sliderCenter = slider.scrollLeft + (sliderWidth / 2);
       let closestIdx = 0;
       let minDiff = Infinity;
+      const sampleCard = cards[0];
+      const cardW = sampleCard ? sampleCard.offsetWidth : 360;
+      const maxDist = cardW * 0.95;
 
       cards.forEach((card, idx) => {
-        const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+        const cardCenter = card.offsetLeft + (cardW / 2);
         const diff = Math.abs(cardCenter - sliderCenter);
 
         if (diff < minDiff) {
@@ -1359,22 +1362,18 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Distance normalized by card width
-        const maxDist = card.offsetWidth * 0.95;
         const normDist = Math.min(1.0, diff / maxDist);
 
         // Smooth cosine bell-curve: 1.0 at dead-center, dropping to 0.0 off-center
         const focus = 0.5 * (1 + Math.cos(normDist * Math.PI));
 
-        // Scale: 0.90 (away) to 1.03 (center)
-        const scale = 0.90 + 0.13 * focus;
-        // Blur: 2.2px (away) to 0.0px (center)
-        const blurPx = (1 - focus) * 2.2;
-        // Opacity: 0.50 (away) to 1.0 (center)
-        const opacity = 0.50 + 0.50 * focus;
+        // Scale: 0.92 (away) to 1.03 (center) - hardware accelerated GPU transform
+        const scale = 0.92 + 0.11 * focus;
+        // Opacity: 0.55 (away) to 1.0 (center)
+        const opacity = 0.55 + 0.45 * focus;
 
-        card.style.transform = `scale(${scale.toFixed(3)})`;
+        card.style.transform = `scale(${scale.toFixed(3)}) translateZ(0)`;
         card.style.opacity = opacity.toFixed(3);
-        card.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : "none";
 
         const m = milestones[idx];
         const isBomb = m.impact === "negative";
@@ -1439,29 +1438,6 @@ document.addEventListener("DOMContentLoaded", () => {
         updateContinuousCardVisuals();
       });
     }, { passive: true });
-
-    // 3. Mouse Wheel Handling (Translate vertical scroll wheel into smooth horizontal timeline scroll)
-    function handleWheelScroll(e) {
-      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
-        e.preventDefault();
-        slider.style.scrollSnapType = "none"; // Temporarily disable snapping while scrolling with wheel
-        slider.style.scrollBehavior = "auto";
-        slider.scrollLeft += e.deltaY * 1.5;
-        updateContinuousCardVisuals();
-
-        clearTimeout(wheelSnapTimeout);
-        wheelSnapTimeout = setTimeout(() => {
-          slider.style.scrollSnapType = "x mandatory";
-          slider.style.scrollBehavior = "smooth";
-          scrollToMilestone(activeIndex, true);
-        }, 200);
-      }
-    }
-
-    slider.addEventListener("wheel", handleWheelScroll, { passive: false });
-    if (wheelContainer) {
-      wheelContainer.addEventListener("wheel", handleWheelScroll, { passive: false });
-    }
 
     // 4. Pull Scroll Wheel Drag Control (Two-Way Synced Range Slider)
     if (wheelRange) {
