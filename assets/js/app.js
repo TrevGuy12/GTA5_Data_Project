@@ -13,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const fullTimeline = data.timeline;
   let activeTimeline = [...fullTimeline];
   let chart = null;
+  let scatterChart = null;
 
   // View state
   let showRolling = true;
@@ -457,6 +458,7 @@ document.addEventListener("DOMContentLoaded", () => {
     // 5. Monthly Volume (Bars)
     const volumeData = activeTimeline.map(d => d.p_cnt);
 
+    const isDark = document.documentElement.classList.contains("dark");
     const datasets = [];
 
     // Volume Bars (bottom Y2 axis) - Warm California Sand/Amber Bars
@@ -466,8 +468,8 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Player Review Volume",
         data: volumeData,
         yAxisID: "yVolume",
-        backgroundColor: "rgba(217, 119, 6, 0.22)",
-        hoverBackgroundColor: "rgba(217, 119, 6, 0.45)",
+        backgroundColor: isDark ? "rgba(255, 199, 44, 0.20)" : "rgba(217, 119, 6, 0.22)",
+        hoverBackgroundColor: isDark ? "rgba(255, 199, 44, 0.45)" : "rgba(217, 119, 6, 0.45)",
         borderRadius: isZoomedIn ? 4 : 2,
         order: 5,
         barPercentage: isZoomedIn ? 0.6 : 0.8,
@@ -481,7 +483,7 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Critic Consensus Benchmark (~92%)",
         data: criticBenchData,
         yAxisID: "yScore",
-        borderColor: "#d97706",
+        borderColor: isDark ? "#ffc72c" : "#d97706",
         borderWidth: 2,
         borderDash: [5, 4],
         pointRadius: 0,
@@ -499,9 +501,9 @@ document.addEventListener("DOMContentLoaded", () => {
         data: criticScoreData,
         yAxisID: "yScore",
         borderColor: "transparent",
-        backgroundColor: "#d97706",
-        pointBackgroundColor: "#ffc72c",
-        pointBorderColor: "#78350f",
+        backgroundColor: isDark ? "#ffc72c" : "#d97706",
+        pointBackgroundColor: isDark ? "#ffdd34" : "#ffc72c",
+        pointBorderColor: isDark ? "#08090d" : "#78350f",
         pointBorderWidth: 1.5,
         pointRadius: activeTimeline.map(d => {
           if (d.c_cnt === 0) return 0;
@@ -521,7 +523,7 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Player Monthly Raw %",
         data: playerRawData,
         yAxisID: "yScore",
-        borderColor: "rgba(2, 132, 199, 0.35)",
+        borderColor: isDark ? "rgba(56, 189, 248, 0.4)" : "rgba(2, 132, 199, 0.35)",
         borderWidth: isZoomedIn ? 2 : 1.5,
         pointRadius: activeTimeline.map(() => (isZoomedIn ? 4 : 1.5)),
         pointHoverRadius: 7,
@@ -538,7 +540,7 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Player 3-Mo Rolling Trend",
         data: playerRollingData,
         yAxisID: "yScore",
-        borderColor: "#0284c7",
+        borderColor: isDark ? "#38bdf8" : "#0284c7",
         borderWidth: isZoomedIn ? 3.5 : 3,
         pointRadius: activeTimeline.map(d => {
           if (isZoomedIn) return 5;
@@ -547,9 +549,9 @@ document.addEventListener("DOMContentLoaded", () => {
         pointBackgroundColor: activeTimeline.map(d => {
           if (d.m === "2017-06") return "#dc2626";
           if (d.m === "2020-05") return "#16a34a";
-          return d.event ? "#d97706" : "#0284c7";
+          return d.event ? (isDark ? "#ffc72c" : "#d97706") : (isDark ? "#38bdf8" : "#0284c7");
         }),
-        pointBorderColor: "#ffffff",
+        pointBorderColor: isDark ? "#12141c" : "#ffffff",
         pointBorderWidth: 2,
         pointHoverRadius: 9,
         tension: 0.25,
@@ -612,11 +614,11 @@ document.addEventListener("DOMContentLoaded", () => {
         scales: {
           x: {
             grid: {
-              color: "rgba(0, 0, 0, 0.05)",
+              color: document.documentElement.classList.contains("dark") ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.05)",
               drawBorder: false,
             },
             ticks: {
-              color: "#71717a",
+              color: document.documentElement.classList.contains("dark") ? "#a1a1aa" : "#71717a",
               font: { family: "'JetBrains Mono', monospace", size: 10 },
               maxRotation: 0,
               autoSkip: false,
@@ -660,10 +662,10 @@ document.addEventListener("DOMContentLoaded", () => {
             min: 0,
             max: 105,
             grid: {
-              color: "rgba(0, 0, 0, 0.06)",
+              color: document.documentElement.classList.contains("dark") ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)",
             },
             ticks: {
-              color: "#71717a",
+              color: document.documentElement.classList.contains("dark") ? "#a1a1aa" : "#71717a",
               font: { family: "'JetBrains Mono', monospace", size: 10 },
               stepSize: 20,
               callback: (v) => (v <= 100 ? v + "%" : ""),
@@ -671,7 +673,7 @@ document.addEventListener("DOMContentLoaded", () => {
             title: {
               display: true,
               text: "Rating / Sentiment Score (0–100)",
-              color: "#52525b",
+              color: document.documentElement.classList.contains("dark") ? "#d4d4d8" : "#52525b",
               font: { family: "Montserrat, sans-serif", size: 11, weight: "bold" },
             },
           },
@@ -1075,7 +1077,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const pointsData = scatterPayload.points || [];
     const trendData = scatterPayload.trend || [];
 
-    new Chart(scatterCtx, {
+    scatterChart = new Chart(scatterCtx, {
       type: "scatter",
       data: {
         datasets: [
@@ -1096,7 +1098,7 @@ document.addEventListener("DOMContentLoaded", () => {
             type: "line",
             label: "Paradox Trajectory",
             data: trendData,
-            borderColor: "#d97706",
+            borderColor: document.documentElement.classList.contains("dark") ? "#ffc72c" : "#d97706",
             borderWidth: 2.5,
             borderDash: [5, 4],
             tension: 0.35,
@@ -1164,12 +1166,12 @@ document.addEventListener("DOMContentLoaded", () => {
             title: {
               display: true,
               text: "Playtime at Review (Hours, Logarithmic Scale)",
-              color: "#52525b",
+              color: document.documentElement.classList.contains("dark") ? "#d4d4d8" : "#52525b",
               font: { family: "'JetBrains Mono', monospace", size: 10, weight: "bold" }
             },
-            grid: { color: "rgba(0, 0, 0, 0.05)", drawBorder: false },
+            grid: { color: document.documentElement.classList.contains("dark") ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.05)", drawBorder: false },
             ticks: {
-              color: "#71717a",
+              color: document.documentElement.classList.contains("dark") ? "#a1a1aa" : "#71717a",
               font: { family: "'JetBrains Mono', monospace", size: 10 },
               callback: function(val) {
                 const standardTicks = [0.5, 1, 5, 20, 50, 100, 300, 1000, 3000];
@@ -1186,12 +1188,12 @@ document.addEventListener("DOMContentLoaded", () => {
             title: {
               display: true,
               text: "Approval %",
-              color: "#52525b",
+              color: document.documentElement.classList.contains("dark") ? "#d4d4d8" : "#52525b",
               font: { family: "'JetBrains Mono', monospace", size: 10, weight: "bold" }
             },
-            grid: { color: "rgba(0, 0, 0, 0.05)", drawBorder: false },
+            grid: { color: document.documentElement.classList.contains("dark") ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.05)", drawBorder: false },
             ticks: {
-              color: "#71717a",
+              color: document.documentElement.classList.contains("dark") ? "#a1a1aa" : "#71717a",
               font: { family: "'JetBrains Mono', monospace", size: 10 },
               stepSize: 10,
               callback: (val) => `${val}%`
@@ -1535,26 +1537,81 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Background Landscape Vista Opacity Controller
-  const bgLandscapeImg = document.getElementById("bg-landscape-img");
-  const btnToggleBg = document.getElementById("btn-toggle-bg");
-  const bgOpacityLabel = document.getElementById("bg-opacity-label");
+  // Dark / Light Mode Theme Controller
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeKnob = document.getElementById("theme-knob");
+  const themeModeText = document.getElementById("theme-mode-text");
 
-  if (btnToggleBg && bgLandscapeImg) {
-    const vistaModes = [
-      { label: "VIVID", opacity: "0.28" },
-      { label: "BOLD", opacity: "0.42" },
-      { label: "MILD", opacity: "0.18" },
-      { label: "FAINT", opacity: "0.08" },
-      { label: "OFF", opacity: "0" }
-    ];
-    let vistaIdx = 0;
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.classList.toggle("dark", isDark);
+    try {
+      localStorage.setItem("gta_theme", theme);
+    } catch (e) {
+      // safe fallback if storage restricted
+    }
 
-    btnToggleBg.addEventListener("click", () => {
-      vistaIdx = (vistaIdx + 1) % vistaModes.length;
-      const mode = vistaModes[vistaIdx];
-      bgLandscapeImg.style.opacity = mode.opacity;
-      if (bgOpacityLabel) bgOpacityLabel.textContent = mode.label;
+    if (themeToggle) {
+      themeToggle.setAttribute("aria-checked", isDark ? "true" : "false");
+    }
+    if (themeKnob) {
+      themeKnob.style.transform = isDark ? "translateX(28px)" : "translateX(0px)";
+      themeKnob.textContent = isDark ? "🌙" : "☀️";
+      themeKnob.className = `absolute left-0.5 top-0.5 w-6 h-6 rounded-full shadow-md transform transition-transform duration-300 flex items-center justify-center text-xs select-none pointer-events-none ${
+        isDark ? "bg-stone-900 text-sky-300" : "bg-white text-amber-500"
+      }`;
+    }
+    if (themeModeText) {
+      themeModeText.textContent = isDark ? "DARK" : "LIGHT";
+      themeModeText.className = `text-[10px] font-mono font-bold hidden md:inline-block pr-1.5 select-none tracking-wider ${
+        isDark ? "text-amber-400" : "text-stone-600"
+      }`;
+    }
+
+    // Recalibrate Chart themes and dataset contrasts
+    if (chart) {
+      const gridColor = isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.06)";
+      const tickColor = isDark ? "#a1a1aa" : "#71717a";
+      const titleColor = isDark ? "#d4d4d8" : "#52525b";
+
+      if (chart.options.scales.x) {
+        if (chart.options.scales.x.grid) chart.options.scales.x.grid.color = gridColor;
+        if (chart.options.scales.x.ticks) chart.options.scales.x.ticks.color = tickColor;
+      }
+      if (chart.options.scales.yScore) {
+        if (chart.options.scales.yScore.grid) chart.options.scales.yScore.grid.color = gridColor;
+        if (chart.options.scales.yScore.ticks) chart.options.scales.yScore.ticks.color = tickColor;
+        if (chart.options.scales.yScore.title) chart.options.scales.yScore.title.color = titleColor;
+      }
+      updateChart();
+    }
+
+    if (scatterChart) {
+      const gridColor = isDark ? "rgba(255, 255, 255, 0.06)" : "rgba(0, 0, 0, 0.05)";
+      const tickColor = isDark ? "#a1a1aa" : "#71717a";
+      const titleColor = isDark ? "#d4d4d8" : "#52525b";
+
+      if (scatterChart.options.scales.x) {
+        if (scatterChart.options.scales.x.grid) scatterChart.options.scales.x.grid.color = gridColor;
+        if (scatterChart.options.scales.x.ticks) scatterChart.options.scales.x.ticks.color = tickColor;
+        if (scatterChart.options.scales.x.title) scatterChart.options.scales.x.title.color = titleColor;
+      }
+      if (scatterChart.options.scales.y) {
+        if (scatterChart.options.scales.y.grid) scatterChart.options.scales.y.grid.color = gridColor;
+        if (scatterChart.options.scales.y.ticks) scatterChart.options.scales.y.ticks.color = tickColor;
+        if (scatterChart.options.scales.y.title) scatterChart.options.scales.y.title.color = titleColor;
+      }
+      if (scatterChart.data.datasets && scatterChart.data.datasets[1]) {
+        scatterChart.data.datasets[1].borderColor = isDark ? "#ffc72c" : "#d97706";
+      }
+      scatterChart.update();
+    }
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const isCurrentlyDark = document.documentElement.classList.contains("dark");
+      applyTheme(isCurrentlyDark ? "light" : "dark");
     });
   }
 
@@ -1564,6 +1621,10 @@ document.addEventListener("DOMContentLoaded", () => {
   initPlaytimeScatterChart();
   initMilestoneCarousel();
   updateConsensusCard("all", "all");
+
+  // Sync initial theme with switch UI & charts
+  const initialTheme = document.documentElement.classList.contains("dark") ? "dark" : (localStorage.getItem("gta_theme") || "light");
+  applyTheme(initialTheme);
 
   // Set default inspector to 2017-06 (The iconic review bomb)
   const initialEventIdx = fullTimeline.findIndex(d => d.m === "2017-06");
