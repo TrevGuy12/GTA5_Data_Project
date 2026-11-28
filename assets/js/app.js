@@ -372,7 +372,7 @@ document.addEventListener("DOMContentLoaded", () => {
         csReviewsGrid.innerHTML = reviews.map(r => {
           if (r.type === "critic") {
             return `
-              <div class="bg-slate-900/80 rounded-xl p-3.5 border border-amber-500/20 hover:border-amber-500/40 transition flex flex-col justify-between gap-2.5">
+              <div class="hud-card rounded-xl p-3.5 border border-amber-500/30 hover:border-amber-500/60 shadow-sm shadow-amber-500/5 transition flex flex-col justify-between gap-2.5">
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
@@ -380,14 +380,17 @@ document.addEventListener("DOMContentLoaded", () => {
                     </span>
                     <span class="text-[10px] font-mono text-slate-400">${r.date}</span>
                   </div>
-                  <div class="text-xs font-bold text-white">${escapeHtml(r.author)}</div>
+                  <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                    <span>${escapeHtml(r.author)}</span>
+                  </div>
                   <div class="text-[11px] text-slate-400 font-mono">${escapeHtml(r.outlet || "")} ${r.platform ? "• " + escapeHtml(r.platform) : ""}</div>
                 </div>
-                <p class="text-xs text-slate-300 leading-relaxed italic bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/60">
+                <p class="text-xs text-slate-300 leading-relaxed italic bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
                   "${escapeHtml(r.text)}"
                 </p>
-                <div class="flex items-center justify-end text-[10px] font-mono text-amber-400/80">
-                  <span>Professional Game Critic</span>
+                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-slate-800/60">
+                  <span class="text-amber-400/90 font-semibold flex items-center gap-1">💼 OpenCritic Journalist</span>
+                  <span class="text-slate-500">Official Media Review</span>
                 </div>
               </div>
             `;
@@ -398,10 +401,11 @@ document.addEventListener("DOMContentLoaded", () => {
               : "bg-red-500/15 text-red-400 border border-red-500/30";
             const badgeIcon = isPos ? "👍" : "👎";
             const badgeText = isPos ? "Recommended" : "Not Recommended";
-            const borderHover = isPos ? "hover:border-emerald-500/30" : "hover:border-red-500/30";
+            const borderStyle = isPos ? "border-slate-800 hover:border-emerald-500/40" : "border-red-500/30 hover:border-red-500/60 shadow-sm shadow-red-500/5";
+            const personaLabel = isPos ? "🟢 Verified Steam Citizen" : "🔴 Wanted / Community Protest";
 
             return `
-              <div class="bg-slate-900/80 rounded-xl p-3.5 border border-slate-800/80 ${borderHover} transition flex flex-col justify-between gap-2.5">
+              <div class="hud-card rounded-xl p-3.5 border ${borderStyle} transition flex flex-col justify-between gap-2.5">
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${badgeClass} flex items-center gap-1">
@@ -411,14 +415,15 @@ document.addEventListener("DOMContentLoaded", () => {
                   </div>
                   <div class="flex items-center justify-between gap-2 text-xs">
                     <span class="font-bold text-slate-200">${escapeHtml(r.author || "Verified Steam Player")}</span>
-                    <span class="text-[11px] font-mono text-cyan-400 font-medium">${r.playtime != null ? r.playtime + " hrs on record" : ""}</span>
+                    <span class="text-[11px] font-mono text-cyan-400 font-semibold">${r.playtime != null ? r.playtime + " hrs on record" : ""}</span>
                   </div>
                 </div>
-                <p class="text-xs text-slate-300 leading-relaxed italic bg-slate-950/40 p-2.5 rounded-lg border border-slate-800/60">
+                <p class="text-xs text-slate-300 leading-relaxed italic bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
                   "${escapeHtml(r.text)}"
                 </p>
-                <div class="flex items-center justify-end text-[10px] font-mono text-slate-400">
-                  <span>${r.helpful ? r.helpful.toLocaleString() + " found helpful" : "Verified Steam Review"}</span>
+                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-slate-800/60">
+                  <span class="${isPos ? 'text-emerald-400/90' : 'text-red-400/90'} font-semibold">${personaLabel}</span>
+                  <span class="text-slate-400">${r.helpful ? r.helpful.toLocaleString() + " found helpful" : "Verified Telemetry"}</span>
                 </div>
               </div>
             `;
@@ -1244,29 +1249,29 @@ document.addEventListener("DOMContentLoaded", () => {
         : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
 
       const impactBadge = isBomb
-        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-500/30 flex items-center gap-1">⚠️ Community Revolt</span>`
+        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-red-950/90 text-red-300 border border-red-500/40 flex items-center gap-1 font-bold">★ COMMUNITY REVOLT</span>`
         : isLegend
-        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-500/30 flex items-center gap-1">⭐ Landmark Launch</span>`
-        : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">🚀 Major Expansion</span>`;
+        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-purple-950/90 text-purple-300 border border-purple-500/40 flex items-center gap-1 font-bold">⭐ LANDMARK LAUNCH</span>`
+        : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 font-bold">🚀 MAJOR EXPANSION</span>`;
 
       return `
-        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] bg-slate-900/90 rounded-2xl border border-slate-800 p-5 flex flex-col justify-between cursor-pointer select-none shadow-lg" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
+        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-slate-800 p-5 flex flex-col justify-between cursor-pointer select-none shadow-xl" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
           
           <!-- Card Header -->
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="font-mono font-bold text-sm text-cyan-400">${m.date}</span>
-                <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full border ${tagClass}">${m.tag}</span>
+                <span class="font-mono font-bold text-xs text-cyan-300 bg-cyan-950/50 px-2 py-0.5 rounded border border-cyan-800/40">${m.date}</span>
+                <span class="text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-full border ${tagClass}">${m.tag}</span>
               </div>
               ${impactBadge}
             </div>
 
-            <h4 class="font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">
+            <h4 class="gta-heading font-bold text-lg sm:text-xl text-white leading-snug line-clamp-2">
               ${m.title}
             </h4>
 
-            <p class="text-xs text-slate-300/90 leading-relaxed line-clamp-3 sm:line-clamp-4">
+            <p class="text-xs text-slate-300/90 leading-relaxed line-clamp-3 sm:line-clamp-4 font-sans">
               ${m.desc}
             </p>
           </div>
@@ -1274,29 +1279,29 @@ document.addEventListener("DOMContentLoaded", () => {
           <!-- Card Metrics & Action -->
           <div class="space-y-3 pt-4 border-t border-slate-800/80 mt-4">
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/60">
-                <div class="text-[9px] font-mono text-slate-400 uppercase">Critics</div>
+              <div class="hud-card bg-slate-950/80 rounded-xl p-2 border border-slate-800/80">
+                <div class="text-[9px] font-mono text-slate-400 uppercase font-bold">Critics</div>
                 <div class="font-mono font-bold text-amber-400 text-xs sm:text-sm mt-0.5">
                   ${m.critic_avg ? m.critic_avg + "/100" : (m.critic_cum ? "~" + m.critic_cum : "Pre-PC")}
                 </div>
               </div>
-              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/60">
-                <div class="text-[9px] font-mono text-slate-400 uppercase">Player %</div>
-                <div class="font-mono font-bold ${isBomb ? 'text-red-400' : 'text-cyan-400'} text-xs sm:text-sm mt-0.5">
+              <div class="hud-card bg-slate-950/80 rounded-xl p-2 border border-slate-800/80">
+                <div class="text-[9px] font-mono text-slate-400 uppercase font-bold">Player %</div>
+                <div class="font-mono font-bold ${isBomb ? 'text-red-400 glow-red' : 'text-cyan-400 glow-cyan'} text-xs sm:text-sm mt-0.5">
                   ${m.player_pct ? m.player_pct + "%" : "Pre-PC"}
                 </div>
               </div>
-              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/60">
-                <div class="text-[9px] font-mono text-slate-400 uppercase">Volume</div>
+              <div class="hud-card bg-slate-950/80 rounded-xl p-2 border border-slate-800/80">
+                <div class="text-[9px] font-mono text-slate-400 uppercase font-bold">Volume</div>
                 <div class="font-mono font-bold text-slate-200 text-xs sm:text-sm mt-0.5">
                   ${m.player_vol ? (m.player_vol > 9999 ? (m.player_vol/1000).toFixed(0) + 'k' : m.player_vol.toLocaleString()) : "-"}
                 </div>
               </div>
             </div>
 
-            <button onclick="event.stopPropagation(); jumpToMilestone('${m.date}')" class="zoom-btn w-full py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600 border border-blue-500/30 hover:border-transparent text-blue-400 hover:text-white transition-all text-xs font-medium flex items-center justify-center gap-1.5 shadow-sm">
+            <button onclick="event.stopPropagation(); jumpToMilestone('${m.date}')" class="zoom-btn w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/30 hover:border-transparent text-cyan-300 transition-all text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-sm">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
-              <span>Zoom Timeline to ${m.date}</span>
+              <span>ZOOM TIMELINE TO ${m.date}</span>
             </button>
           </div>
 

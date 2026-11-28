@@ -6,11 +6,11 @@
   <title>GTA V: Critics vs. Players Timeline | 13-Year Sentiment Observatory</title>
   <meta name="description" content="Interactive comparative analysis of Grand Theft Auto V: 562,054 verified Steam player reviews vs. 141 OpenCritic professional reviews across 13 years of milestones, updates, and controversies.">
   
-  <!-- Tailwind CSS & Fonts -->
+  <!-- Tailwind CSS & Google Fonts -->
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900;1,700&family=Bebas+Neue&family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
   
   <!-- Chart.js 4.x -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
@@ -23,15 +23,22 @@
           fontFamily: {
             sans: ['Inter', 'system-ui', 'sans-serif'],
             mono: ['JetBrains Mono', 'monospace'],
+            gta: ['"Barlow Condensed"', 'Impact', 'sans-serif'],
+            display: ['"Bebas Neue"', '"Barlow Condensed"', 'sans-serif'],
           },
           colors: {
-            obsidian: '#070a13',
-            surface: '#0f172a',
-            surfaceCard: '#131d33',
+            obsidian: '#060911',
+            surface: '#0b101f',
+            surfaceCard: '#0f172a',
             criticGold: '#f59e0b',
             playerCyan: '#38bdf8',
             playerBlue: '#2563eb',
             bombRed: '#ef4444',
+            gtaGreen: '#22c55e',
+            gtaDarkGreen: '#15803d',
+            gtaAmber: '#f59e0b',
+            gtaOrange: '#ea580c',
+            gtaPurple: '#a855f7',
           }
         }
       }
@@ -41,17 +48,62 @@
   <style>
     /* Smooth custom scrollbars */
     ::-webkit-scrollbar { height: 6px; width: 6px; }
-    ::-webkit-scrollbar-track { background: #0f172a; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    ::-webkit-scrollbar-track { background: #0b101f; }
+    ::-webkit-scrollbar-thumb { background: #26334d; border-radius: 3px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3b4d6e; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     
+    /* Los Santos Sunset Ambient Wash */
+    .sunset-ambient {
+      background: radial-gradient(ellipse 90% 45% at 50% -12%, rgba(234, 88, 12, 0.14) 0%, rgba(124, 58, 237, 0.07) 45%, rgba(6, 9, 17, 0) 80%);
+    }
+
+    /* GTA HUD & Tactical Framing */
+    .gta-heading {
+      font-family: 'Barlow Condensed', Impact, sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .hud-title {
+      font-family: 'Bebas Neue', 'Barlow Condensed', sans-serif;
+      letter-spacing: 0.05em;
+    }
+    .hud-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(16, 24, 44, 0.96) 0%, rgba(10, 15, 28, 0.98) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.7);
+    }
+    .hud-corner {
+      position: relative;
+    }
+    .hud-corner::before, .hud-corner::after {
+      content: '';
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      pointer-events: none;
+    }
+    .hud-corner::before {
+      top: -1px; left: -1px;
+      border-top: 2px solid rgba(34, 211, 238, 0.6);
+      border-left: 2px solid rgba(34, 211, 238, 0.6);
+    }
+    .hud-corner::after {
+      bottom: -1px; right: -1px;
+      border-bottom: 2px solid rgba(34, 211, 238, 0.6);
+      border-right: 2px solid rgba(34, 211, 238, 0.6);
+    }
+
     /* Neon glow highlights */
-    .glow-cyan { text-shadow: 0 0 16px rgba(56, 189, 248, 0.4); }
-    .glow-gold { text-shadow: 0 0 16px rgba(245, 158, 11, 0.4); }
+    .glow-cyan { text-shadow: 0 0 16px rgba(56, 189, 248, 0.45); }
+    .glow-gold { text-shadow: 0 0 16px rgba(245, 158, 11, 0.45); }
+    .glow-green { text-shadow: 0 0 16px rgba(34, 197, 94, 0.45); }
+    .glow-red { text-shadow: 0 0 16px rgba(239, 68, 68, 0.45); }
+    .glow-purple { text-shadow: 0 0 16px rgba(168, 85, 247, 0.45); }
     .card-border { border: 1px solid rgba(255, 255, 255, 0.08); }
-    .card-border-glow:hover { border-color: rgba(56, 189, 248, 0.3); }
+    .card-border-glow:hover { border-color: rgba(56, 189, 248, 0.35); }
 
     /* Custom Pull Scroll Wheel styling */
     #milestone-wheel-range::-webkit-slider-thumb {
@@ -81,36 +133,49 @@
     }
   </style>
 </head>
-<body class="bg-obsidian text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+<body class="bg-obsidian sunset-ambient text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
 
   <!-- TOP NAVBAR -->
-  <header class="sticky top-0 z-50 bg-obsidian/90 backdrop-blur-md border-b border-slate-800/80">
+  <header class="sticky top-0 z-50 bg-obsidian/95 backdrop-blur-md border-b border-slate-800/80 shadow-lg">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center gap-3">
-        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-amber-500 via-cyan-500 to-blue-600 p-[1.5px] flex items-center justify-center shadow-lg shadow-cyan-500/10">
-          <div class="w-full h-full bg-obsidian rounded-[7px] flex items-center justify-center">
-            <span class="font-extrabold text-sm tracking-tighter bg-gradient-to-r from-amber-400 to-cyan-400 bg-clip-text text-transparent">V</span>
+      
+      <!-- GTA V Emblem & Brand Title -->
+      <div class="flex items-center gap-3.5">
+        <!-- Iconic Dollar-Engraved GTA "V" Emblem -->
+        <div class="relative flex items-center justify-center w-10 h-10 shrink-0">
+          <div class="absolute inset-0 rounded-lg bg-gradient-to-br from-amber-500/70 via-emerald-600/70 to-black p-[1px] shadow-lg shadow-emerald-500/20">
+            <div class="w-full h-full bg-[#070b14] rounded-[7px] flex items-center justify-center"></div>
+          </div>
+          <div class="relative z-10 flex flex-col items-center justify-center leading-none select-none">
+            <span class="text-2xl font-black tracking-tight" style="font-family: Georgia, serif; background: linear-gradient(180deg, #86efac 0%, #16a34a 65%, #052e16 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9));">V</span>
+            <span class="absolute -bottom-1.5 text-[6.5px] font-sans font-black tracking-widest uppercase bg-white text-black px-1.5 py-[0.5px] rounded shadow-sm border border-black/50">FIVE</span>
           </div>
         </div>
+
         <div>
-          <h1 class="font-bold text-base tracking-tight flex items-center gap-2">
-            GTA V Review Observatory
-            <span class="hidden sm:inline-block px-2 py-0.5 text-[10px] uppercase font-mono font-bold tracking-wider rounded bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-              Critics vs. Players
+          <h1 class="gta-heading text-lg sm:text-xl font-bold tracking-wider text-white flex items-center gap-2">
+            GRAND THEFT AUTO <span class="text-emerald-400">V</span>
+            <span class="hidden sm:inline-block px-2 py-0.5 text-[9px] uppercase font-mono font-bold tracking-widest rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+              SENTIMENT OBSERVATORY
             </span>
           </h1>
-          <p class="text-[11px] text-slate-400">13-Year Historical Timeline (2013–2026)</p>
+          <p class="text-[10px] sm:text-[11px] font-mono text-slate-400 tracking-tight flex items-center gap-1.5">
+            <span class="text-amber-400 font-semibold">13-YEAR CRITICS VS. PLAYERS CHRONICLE</span>
+            <span class="text-slate-600">•</span>
+            <span>2013–2026 ARCHIVE</span>
+          </p>
         </div>
       </div>
 
+      <!-- Right Header Actions -->
       <div class="flex items-center gap-3 text-xs">
-        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 font-mono text-[11px] text-slate-300">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span>562,195 Clean Reviews</span>
+        <div class="hidden md:flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-900/90 border border-slate-800 font-mono text-[11px] text-slate-300 shadow-inner">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400"></span>
+          <span>562,195 VERIFIED REVIEWS</span>
         </div>
-        <a href="https://github.com/TrevGuy12/GTA5_Data_Project" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition-colors">
+        <a href="https://github.com/TrevGuy12/GTA5_Data_Project" target="_blank" rel="noopener noreferrer" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium transition-all shadow-sm hover:border-cyan-500/50">
           <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"/></svg>
-          <span class="hidden sm:inline">GitHub</span>
+          <span class="hidden sm:inline font-mono text-xs">SOURCE</span>
         </a>
       </div>
     </div>
@@ -119,91 +184,137 @@
   <!-- MAIN CONTENT CONTAINER -->
   <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 w-full">
 
-    <!-- KPI STATS CARDS (5 METRICS) -->
+    <!-- HERO HEADER STATEMENT -->
+    <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-slate-800/80 pb-5">
+      <div>
+        <div class="flex items-center gap-2 text-xs font-mono text-emerald-400 uppercase tracking-widest font-bold">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-sm shadow-emerald-400/50"></span>
+          <span>Rockstar Games Community Telemetry • Los Santos Chronicle</span>
+        </div>
+        <h2 class="hud-title text-3xl sm:text-4xl lg:text-5xl font-black text-white tracking-wide mt-1 uppercase">
+          Thirteen Years In Los Santos
+        </h2>
+        <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl leading-relaxed">
+          The definitive empirical observatory tracking <b class="text-slate-200">562,054 verified Steam player reviews</b> against <b class="text-amber-300">141 OpenCritic publication scores</b> from the 2013 console premiere to the dawn of Grand Theft Auto VI.
+        </p>
+      </div>
+
+      <!-- Persona / Pillar Metaphors -->
+      <div class="flex flex-wrap items-center gap-2 shrink-0 text-[10px] font-mono">
+        <span class="px-2.5 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 font-semibold flex items-center gap-1.5 shadow-sm">
+          <span>💼</span> Critics (92%)
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-emerald-300 font-semibold flex items-center gap-1.5 shadow-sm">
+          <span>🟢</span> Campaign Peak (91.6%)
+        </span>
+        <span class="px-2.5 py-1 rounded-lg bg-red-500/10 border border-red-500/30 text-red-300 font-semibold flex items-center gap-1.5 shadow-sm">
+          <span>★</span> 5-Star Wanted Dip (19.3%)
+        </span>
+      </div>
+    </div>
+
+    <!-- KPI STATS CARDS (5 GTA HUD-STYLE METRICS) -->
     <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4">
       
       <!-- Card 1: Total Clean Reviews -->
-      <div class="bg-surfaceCard p-4 rounded-xl card-border">
-        <div class="text-[11px] font-medium text-slate-400 uppercase tracking-wider">Total Reviews</div>
-        <div class="text-2xl font-bold font-mono text-white mt-1">562,195</div>
-        <div class="text-[11px] text-slate-400 mt-1 flex items-center justify-between">
-          <span>Steam: <b class="text-slate-200">562k</b></span>
-          <span>Critics: <b class="text-slate-200">141</b></span>
+      <div class="hud-card hud-corner p-4 rounded-xl border border-slate-800">
+        <div class="text-[10px] font-mono font-bold text-slate-400 uppercase tracking-widest flex items-center justify-between">
+          <span>TOTAL TELEMETRY</span>
+          <span class="text-emerald-400 font-semibold text-[9px]">100% CLEAN</span>
+        </div>
+        <div class="text-2xl font-bold font-mono text-white mt-1.5 tracking-tight">562,195</div>
+        <div class="text-[11px] font-mono text-slate-400 mt-1.5 flex items-center justify-between border-t border-slate-800/80 pt-1.5">
+          <span>Steam: <b class="text-emerald-400">562k</b></span>
+          <span>Critics: <b class="text-amber-400">141</b></span>
         </div>
       </div>
 
-      <!-- Card 2: Critic Consensus -->
-      <div class="bg-surfaceCard p-4 rounded-xl card-border border-amber-500/20">
-        <div class="text-[11px] font-medium text-amber-400/90 uppercase tracking-wider flex items-center gap-1.5">
+      <!-- Card 2: Critic Consensus Benchmark -->
+      <div class="hud-card hud-corner p-4 rounded-xl border border-amber-500/30 shadow-amber-500/5">
+        <div class="text-[10px] font-mono font-bold text-amber-400/90 uppercase tracking-widest flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
-          Critic Score
+          CRITIC BENCHMARK
         </div>
-        <div class="text-2xl font-bold font-mono text-amber-400 mt-1 glow-gold">92.2 <span class="text-sm font-normal text-amber-500/80">/ 100</span></div>
-        <div class="text-[11px] text-slate-400 mt-1">
-          OpenCritic consensus (134 scored)
+        <div class="text-2xl font-bold font-mono text-amber-400 mt-1.5 glow-gold tracking-tight">
+          92.2 <span class="text-sm font-normal text-amber-500/80">/ 100</span>
+        </div>
+        <div class="text-[10px] font-mono text-slate-400 mt-1.5 border-t border-slate-800/80 pt-1.5 truncate">
+          Universal Acclaim (134 scored)
         </div>
       </div>
 
       <!-- Card 3: Player Lifetime Sentiment -->
-      <div class="bg-surfaceCard p-4 rounded-xl card-border border-cyan-500/20">
-        <div class="text-[11px] font-medium text-cyan-400/90 uppercase tracking-wider flex items-center gap-1.5">
+      <div class="hud-card hud-corner p-4 rounded-xl border border-cyan-500/30 shadow-cyan-500/5">
+        <div class="text-[10px] font-mono font-bold text-cyan-400 uppercase tracking-widest flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
-          Player Approval
+          PLAYER CONSENSUS
         </div>
-        <div class="text-2xl font-bold font-mono text-cyan-400 mt-1 glow-cyan">83.9%</div>
-        <div class="text-[11px] text-slate-400 mt-1">
-          471k Positive · 90k Negative
+        <div class="text-2xl font-bold font-mono text-cyan-400 mt-1.5 glow-cyan tracking-tight">83.9%</div>
+        <div class="text-[10px] font-mono text-slate-400 mt-1.5 border-t border-slate-800/80 pt-1.5 truncate">
+          <span class="text-emerald-400 font-semibold">471k +</span> · <span class="text-red-400 font-semibold">90k -</span>
         </div>
       </div>
 
       <!-- Card 4: Historical Low (Review Bomb) -->
-      <div class="bg-surfaceCard p-4 rounded-xl card-border border-red-500/20">
-        <div class="text-[11px] font-medium text-red-400 uppercase tracking-wider flex items-center gap-1.5">
+      <div class="hud-card hud-corner p-4 rounded-xl border border-red-500/30 shadow-red-500/5">
+        <div class="text-[10px] font-mono font-bold text-red-400 uppercase tracking-widest flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-red-400 animate-ping"></span>
-          Historical Dip
+          HISTORICAL DIP
         </div>
-        <div class="text-2xl font-bold font-mono text-red-400 mt-1">19.3%</div>
-        <div class="text-[11px] text-slate-400 mt-1 truncate">
-          Jun 2017: OpenIV Cease & Desist
+        <div class="text-2xl font-bold font-mono text-red-400 mt-1.5 tracking-tight flex items-baseline gap-1.5">
+          <span>19.3%</span>
+          <span class="text-[10px] font-mono text-red-400/80 uppercase font-semibold">★ WANTED</span>
+        </div>
+        <div class="text-[10px] font-mono text-slate-400 mt-1.5 border-t border-slate-800/80 pt-1.5 truncate">
+          Jun 2017: OpenIV Mod Ban
         </div>
       </div>
 
       <!-- Card 5: Peak Monthly Surge -->
-      <div class="bg-surfaceCard p-4 rounded-xl card-border border-emerald-500/20 col-span-2 md:col-span-1">
-        <div class="text-[11px] font-medium text-emerald-400 uppercase tracking-wider flex items-center gap-1.5">
+      <div class="hud-card hud-corner p-4 rounded-xl border border-emerald-500/30 shadow-emerald-500/5 col-span-2 md:col-span-1">
+        <div class="text-[10px] font-mono font-bold text-emerald-400 uppercase tracking-widest flex items-center gap-1.5">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-          Peak Month
+          RECORD SURGE
         </div>
-        <div class="text-2xl font-bold font-mono text-emerald-400 mt-1">84,855</div>
-        <div class="text-[11px] text-slate-400 mt-1 truncate">
-          May 2020: Epic Games Giveaway
+        <div class="text-2xl font-bold font-mono text-emerald-400 mt-1.5 glow-green tracking-tight">84,855</div>
+        <div class="text-[10px] font-mono text-slate-400 mt-1.5 border-t border-slate-800/80 pt-1.5 truncate">
+          May 2020: Epic Free Heist
         </div>
       </div>
 
     </div>
 
     <!-- PRIMARY HERO CARD: THE TWO-LINE GRAPH -->
-    <div id="chart-card" class="bg-surfaceCard rounded-2xl card-border overflow-hidden shadow-2xl">
+    <div id="chart-card" class="hud-card hud-corner rounded-2xl border border-slate-800/90 overflow-hidden shadow-2xl">
       
       <!-- Graph Header & Control Bar -->
-      <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="p-4 sm:p-5 border-b border-slate-800/90 bg-slate-950/40 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h2 class="text-lg font-bold text-white flex items-center gap-2">
-            Player Sentiment vs. Critic Scores
-            <span class="text-xs font-normal text-slate-400">| Dual-Axis 0–100 Scale</span>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+            <span class="text-[10px] font-mono uppercase tracking-widest text-cyan-400 font-bold">PRIMARY TELEMETRY STREAM</span>
+            <span class="text-[10px] font-mono text-slate-500">| 159 MONTHLY PERIODS</span>
+          </div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white tracking-tight flex flex-wrap items-center gap-2">
+            <span class="gta-heading text-slate-100">PLAYER SENTIMENT</span>
+            <span class="text-slate-500 font-light">vs.</span>
+            <span class="gta-heading text-amber-400">CRITIC BENCHMARK</span>
+            <span class="text-xs font-mono font-normal text-slate-400 px-2 py-0.5 rounded bg-slate-900 border border-slate-700/80">0–100 Scale</span>
           </h2>
-          <p class="text-xs text-slate-400 mt-0.5">
-            Comparing verified PC player recommendation rate against professional publication scores across 159 monthly periods.
+          <p class="text-xs text-slate-400 mt-1 max-w-2xl">
+            Dual-axis longitudinal analysis: 562,054 verified Steam player reviews vs. 141 professional OpenCritic reviews across 13 continuous years in Los Santos.
           </p>
         </div>
 
         <!-- Controls: Year & Month Dropdown Menus + Reset -->
-        <div class="flex flex-wrap items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2.5">
           
           <!-- Year Selector Dropdown -->
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-sm">
-            <label for="zoom-year" class="text-[10px] uppercase font-mono font-bold text-slate-400">Year:</label>
-            <select id="zoom-year" class="bg-transparent text-cyan-400 text-xs font-semibold focus:outline-none cursor-pointer pr-1">
+          <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 hover:border-cyan-500/50 rounded-xl px-3 py-1.5 shadow-inner transition-colors">
+            <label for="zoom-year" class="text-[10px] uppercase font-mono font-bold text-slate-400 flex items-center gap-1">
+              <span>📅</span> Year:
+            </label>
+            <select id="zoom-year" class="bg-transparent text-cyan-400 text-xs font-mono font-bold focus:outline-none cursor-pointer pr-1">
               <option value="all" class="bg-slate-900 text-slate-100 font-normal">All Years (2013–2026)</option>
               <option value="2013" class="bg-slate-900 text-slate-100 font-normal">2013 (Console Launch)</option>
               <option value="2014" class="bg-slate-900 text-slate-100 font-normal">2014 (PS4/XB1 Remaster)</option>
@@ -223,9 +334,11 @@
           </div>
 
           <!-- Month / Range Selector Dropdown -->
-          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700/80 rounded-xl px-3 py-1.5 shadow-sm">
-            <label for="zoom-month" class="text-[10px] uppercase font-mono font-bold text-slate-400">Month / Range:</label>
-            <select id="zoom-month" class="bg-transparent text-amber-400 text-xs font-semibold focus:outline-none cursor-pointer pr-1">
+          <div class="flex items-center gap-1.5 bg-slate-950/90 border border-slate-700/80 hover:border-amber-500/50 rounded-xl px-3 py-1.5 shadow-inner transition-colors">
+            <label for="zoom-month" class="text-[10px] uppercase font-mono font-bold text-slate-400 flex items-center gap-1">
+              <span>🎯</span> Range:
+            </label>
+            <select id="zoom-month" class="bg-transparent text-amber-400 text-xs font-mono font-bold focus:outline-none cursor-pointer pr-1">
               <option value="all" class="bg-slate-900 text-slate-100 font-normal">Full 13-Year Timeline</option>
               <option value="launch" class="bg-slate-900 text-slate-100 font-normal">Launch Era ('13–'16)</option>
               <option value="golden" class="bg-slate-900 text-slate-100 font-normal">Golden Era ('17–'20)</option>
@@ -234,89 +347,94 @@
           </div>
 
           <!-- Reset Zoom Button -->
-          <button id="btn-reset-zoom" title="Reset Zoom to All 13 Years" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white transition-all text-xs font-medium">
+          <button id="btn-reset-zoom" title="Reset Zoom to All 13 Years" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 hover:border-cyan-400 text-slate-300 hover:text-white transition-all text-xs font-mono font-semibold shadow-sm">
             <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
-            <span class="hidden sm:inline">Reset</span>
+            <span class="hidden sm:inline">RESET</span>
           </button>
         </div>
       </div>
 
       <!-- Series Toggles & Legend Bar -->
-      <div class="px-4 sm:px-5 py-2.5 bg-slate-900/40 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="px-4 sm:px-5 py-2.5 bg-slate-950/60 border-b border-slate-800/80 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex flex-wrap items-center gap-4">
-          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none transition-colors">
             <input type="checkbox" id="toggle-rolling" checked class="w-3.5 h-3.5 rounded accent-cyan-400 cursor-pointer">
-            <span class="flex items-center gap-1.5">
-              <span class="w-3.5 h-1 bg-cyan-400 rounded-full inline-block"></span>
-              <span class="font-medium text-cyan-300">Player 3-Mo Rolling</span>
+            <span class="flex items-center gap-1.5 font-mono text-[11px]">
+              <span class="w-3.5 h-1 bg-cyan-400 rounded-full inline-block shadow-sm shadow-cyan-400/50"></span>
+              <span class="font-bold text-cyan-300">Player 3-Mo Rolling</span>
             </span>
           </label>
 
-          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none transition-colors">
             <input type="checkbox" id="toggle-raw" checked class="w-3.5 h-3.5 rounded accent-blue-400 cursor-pointer">
-            <span class="flex items-center gap-1.5">
+            <span class="flex items-center gap-1.5 font-mono text-[11px]">
               <span class="w-1.5 h-1.5 rounded-full bg-blue-400 inline-block"></span>
               <span class="text-slate-400">Player Monthly Raw %</span>
             </span>
           </label>
 
-          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none transition-colors">
             <input type="checkbox" id="toggle-critic-bench" checked class="w-3.5 h-3.5 rounded accent-amber-500 cursor-pointer">
-            <span class="flex items-center gap-1.5">
+            <span class="flex items-center gap-1.5 font-mono text-[11px]">
               <span class="w-3.5 h-0.5 border-t border-dashed border-amber-400 inline-block"></span>
-              <span class="font-medium text-amber-300">Critic Benchmark (~92%)</span>
+              <span class="font-bold text-amber-300">Critic Benchmark (~92%)</span>
             </span>
           </label>
 
-          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none transition-colors">
             <input type="checkbox" id="toggle-critic-score" checked class="w-3.5 h-3.5 rounded accent-amber-500 cursor-pointer">
-            <span class="flex items-center gap-1.5">
-              <span class="w-2 h-2 rotate-45 bg-amber-400 inline-block"></span>
-              <span class="text-amber-400/90">Critic Scores</span>
+            <span class="flex items-center gap-1.5 font-mono text-[11px]">
+              <span class="w-2 h-2 rotate-45 bg-amber-400 inline-block shadow-sm shadow-amber-400/50"></span>
+              <span class="text-amber-400 font-semibold">Critic Release Scores</span>
             </span>
           </label>
 
-          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none">
+          <label class="flex items-center gap-2 cursor-pointer text-slate-300 hover:text-white select-none transition-colors">
             <input type="checkbox" id="toggle-volume" checked class="w-3.5 h-3.5 rounded accent-blue-500 cursor-pointer">
-            <span class="flex items-center gap-1.5">
+            <span class="flex items-center gap-1.5 font-mono text-[11px]">
               <span class="w-2.5 h-2 bg-blue-500/30 border border-blue-400/40 rounded-sm inline-block"></span>
               <span class="text-slate-400">Review Volume Bars</span>
             </span>
           </label>
         </div>
 
-        <span class="text-[11px] text-slate-500 font-mono hidden md:inline-block">Hover / scrub to inspect</span>
+        <span class="text-[10px] text-slate-500 font-mono tracking-wider hidden md:inline-block uppercase">
+          Scrub curve or hover plot to lock radar
+        </span>
       </div>
 
-      <!-- Milestone Quick Jump Pills -->
-      <div class="px-4 sm:px-5 py-2.5 bg-slate-900/60 border-b border-slate-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px] no-scrollbar">
-        <span class="text-[10px] uppercase font-mono font-bold text-slate-400 mr-1.5 shrink-0">Milestones:</span>
-        <button onclick="jumpToMilestone('2013-09')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-amber-400 transition-colors shrink-0 font-medium">
+      <!-- Milestone Quick Jump Pills (GTA HUD Tactical Style) -->
+      <div class="px-4 sm:px-5 py-2.5 bg-slate-950/80 border-b border-slate-800/80 flex items-center gap-2 overflow-x-auto text-[11px] no-scrollbar">
+        <span class="text-[10px] uppercase font-mono font-bold text-slate-400 tracking-wider mr-1 shrink-0 flex items-center gap-1">
+          <span class="w-1.5 h-1.5 bg-cyan-400 rounded-sm"></span>
+          KEY MILESTONES:
+        </span>
+        <button onclick="jumpToMilestone('2013-09')" class="px-2.5 py-1 rounded-lg bg-amber-950/30 hover:bg-amber-900/50 border border-amber-500/40 text-amber-300 hover:text-amber-200 transition-colors shrink-0 font-mono text-[10px] font-bold">
           '13 Console Launch
         </button>
-        <button onclick="jumpToMilestone('2014-11')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-amber-400 transition-colors shrink-0 font-medium">
+        <button onclick="jumpToMilestone('2014-11')" class="px-2.5 py-1 rounded-lg bg-amber-950/30 hover:bg-amber-900/50 border border-amber-500/40 text-amber-300 hover:text-amber-200 transition-colors shrink-0 font-mono text-[10px] font-bold">
           '14 PS4/XB1 Remaster
         </button>
-        <button onclick="jumpToMilestone('2015-04')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-cyan-400 transition-colors shrink-0 font-medium">
+        <button onclick="jumpToMilestone('2015-04')" class="px-2.5 py-1 rounded-lg bg-emerald-950/30 hover:bg-emerald-900/50 border border-emerald-500/40 text-emerald-300 hover:text-emerald-200 transition-colors shrink-0 font-mono text-[10px] font-bold">
           '15 Steam PC Launch
         </button>
-        <button onclick="jumpToMilestone('2017-06')" class="px-2.5 py-1 rounded-full bg-red-950/40 hover:bg-red-900/60 border border-red-500/40 text-red-400 font-bold transition-colors shrink-0">
-          '17 OpenIV Bomb (19%)
+        <button onclick="jumpToMilestone('2017-06')" class="px-2.5 py-1 rounded-lg bg-red-950/60 hover:bg-red-900/80 border border-red-500/60 text-red-300 font-mono text-[10px] font-bold transition-all shrink-0 shadow-sm shadow-red-500/20 flex items-center gap-1">
+          <span>★</span> '17 OpenIV Bomb (19%)
         </button>
-        <button onclick="jumpToMilestone('2019-07')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-cyan-400 transition-colors shrink-0 font-medium">
+        <button onclick="jumpToMilestone('2019-07')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-cyan-400 transition-colors shrink-0 font-mono text-[10px] font-bold">
           '19 Diamond Casino
         </button>
-        <button onclick="jumpToMilestone('2020-05')" class="px-2.5 py-1 rounded-full bg-cyan-950/40 hover:bg-cyan-900/60 border border-cyan-500/40 text-cyan-400 font-bold transition-colors shrink-0">
-          '20 Epic Free (84k)
+        <button onclick="jumpToMilestone('2020-05')" class="px-2.5 py-1 rounded-lg bg-cyan-950/40 hover:bg-cyan-900/60 border border-cyan-500/50 text-cyan-300 font-mono text-[10px] font-bold transition-colors shrink-0 flex items-center gap-1">
+          <span>⚡</span> '20 Epic Free (84k)
         </button>
-        <button onclick="jumpToMilestone('2020-12')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-cyan-400 transition-colors shrink-0 font-medium">
+        <button onclick="jumpToMilestone('2020-12')" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-300 hover:text-cyan-400 transition-colors shrink-0 font-mono text-[10px] font-bold">
           '20 Cayo Perico
         </button>
-        <button onclick="jumpToMilestone('2022-03')" class="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-amber-400 transition-colors shrink-0 font-medium">
+        <button onclick="jumpToMilestone('2022-03')" class="px-2.5 py-1 rounded-lg bg-amber-950/30 hover:bg-amber-900/50 border border-amber-500/40 text-amber-300 hover:text-amber-200 transition-colors shrink-0 font-mono text-[10px] font-bold">
           '22 PS5/XSX Expanded
         </button>
-        <button onclick="jumpToMilestone('2023-12')" class="px-2.5 py-1 rounded-full bg-purple-950/40 hover:bg-purple-900/60 border border-purple-500/40 text-purple-400 font-bold transition-colors shrink-0">
-          '23 GTA 6 Trailer
+        <button onclick="jumpToMilestone('2023-12')" class="px-2.5 py-1 rounded-lg bg-purple-950/40 hover:bg-purple-900/60 border border-purple-500/50 text-purple-300 font-mono text-[10px] font-bold transition-colors shrink-0 flex items-center gap-1">
+          <span>⭐</span> '23 GTA 6 Trailer
         </button>
       </div>
 
@@ -325,26 +443,26 @@
         <div id="chart-canvas-container" class="relative w-full h-[400px] sm:h-[450px]">
           <canvas id="timelineChart"></canvas>
 
-          <!-- FLOATING ATTACHED PLOT HOVER CARD -->
-          <div id="plot-hover-card" class="absolute pointer-events-none z-50 hidden opacity-0 transition-all duration-75 w-[310px] sm:w-[350px] bg-slate-900/95 backdrop-blur-xl card-border rounded-xl p-3.5 shadow-2xl space-y-2.5 border border-cyan-500/40">
+          <!-- FLOATING ATTACHED PLOT HOVER CARD (GTA HUD TACTICAL POPUP) -->
+          <div id="plot-hover-card" class="absolute pointer-events-none z-50 hidden opacity-0 transition-all duration-75 w-[320px] sm:w-[360px] hud-card hud-corner rounded-xl p-3.5 shadow-2xl space-y-2.5 border border-cyan-500/50 backdrop-blur-xl">
             
             <!-- Header: Month & Event Badge -->
-            <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+            <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
               <div class="flex items-center gap-2">
                 <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
-                <span id="ph-month" class="font-mono text-xs font-bold text-white">June 2017</span>
+                <span id="ph-month" class="font-mono text-xs font-bold text-white uppercase tracking-wider">June 2017</span>
               </div>
-              <span id="ph-tag" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30">
+              <span id="ph-tag" class="px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30">
                 Controversy
               </span>
             </div>
 
             <!-- Event Title & Short Context -->
             <div class="space-y-0.5">
-              <h4 id="ph-title" class="text-xs font-bold text-slate-100 leading-snug line-clamp-1">
+              <h4 id="ph-title" class="gta-heading text-sm font-bold text-white leading-snug line-clamp-1">
                 Take-Two OpenIV Cease &amp; Desist (The Review Bomb)
               </h4>
-              <p id="ph-desc" class="text-[11px] text-slate-400 leading-relaxed line-clamp-2">
+              <p id="ph-desc" class="text-[11px] text-slate-300/90 leading-relaxed line-clamp-2">
                 Take-Two issued a C&amp;D to single-player modding tool OpenIV. The PC community rebelled with 28,804 reviews in a single month.
               </p>
             </div>
@@ -353,14 +471,14 @@
             <div class="grid grid-cols-2 gap-2 pt-0.5">
               
               <!-- Player Sentiment Box -->
-              <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/80 space-y-1">
+              <div class="bg-slate-950/80 rounded-lg p-2.5 border border-slate-800/90 space-y-1">
                 <div class="flex items-center justify-between text-[9px] uppercase font-mono text-slate-400 font-semibold">
-                  <span>Player Sentiment</span>
-                  <span id="ph-player-badge" class="px-1 py-0.2 rounded text-[8px] font-bold bg-red-500/20 text-red-400">19% Low</span>
+                  <span>Player Approval</span>
+                  <span id="ph-player-badge" class="px-1 py-0.2 rounded text-[8px] font-mono font-bold bg-red-500/20 text-red-400">19% Low</span>
                 </div>
                 <div class="flex items-baseline gap-1">
                   <span id="ph-player-score" class="text-lg font-bold font-mono text-cyan-400">19.3%</span>
-                  <span class="text-[9px] text-slate-400">approval</span>
+                  <span class="text-[9px] text-slate-400 font-mono">approval</span>
                 </div>
                 <!-- Progress Bar -->
                 <div class="w-full bg-slate-900 rounded-full h-1 overflow-hidden border border-slate-800">
@@ -373,14 +491,14 @@
               </div>
 
               <!-- Critic Benchmark Box -->
-              <div class="bg-slate-950/70 rounded-lg p-2 border border-slate-800/80 space-y-1">
+              <div class="bg-slate-950/80 rounded-lg p-2.5 border border-amber-500/20 space-y-1">
                 <div class="flex items-center justify-between text-[9px] uppercase font-mono text-slate-400 font-semibold">
                   <span>Critic Score</span>
-                  <span id="ph-critic-count" class="text-[8px] font-mono text-amber-400/90">Benchmark</span>
+                  <span id="ph-critic-count" class="text-[8px] font-mono text-amber-400 font-bold">Benchmark</span>
                 </div>
                 <div class="flex items-baseline gap-1">
                   <span id="ph-critic-score" class="text-lg font-bold font-mono text-amber-400">94.0</span>
-                  <span class="text-[9px] text-slate-400">/ 100</span>
+                  <span class="text-[9px] text-slate-400 font-mono">/ 100</span>
                 </div>
                 <!-- Progress Bar -->
                 <div class="w-full bg-slate-900 rounded-full h-1 overflow-hidden border border-slate-800">
@@ -394,13 +512,13 @@
 
             </div>
 
-            <!-- Real Community Quote from this Month -->
-            <div class="bg-slate-950/50 rounded-lg p-2 border border-slate-800/80 space-y-0.5">
+            <!-- Real Community Quote from this Month (Police Scanner / Comms Style) -->
+            <div class="bg-slate-950/90 rounded-lg p-2.5 border border-slate-800/80 space-y-1">
               <div class="text-[9px] uppercase font-mono font-bold text-slate-400 flex items-center justify-between">
-                <span>Community Voice</span>
-                <span class="text-cyan-400">“</span>
+                <span class="flex items-center gap-1 text-cyan-400"><span>📡</span> LOS SANTOS COMMS</span>
+                <span class="text-slate-500 text-[9px]">VERIFIED VOICE</span>
               </div>
-              <p id="ph-quote" class="text-[11px] italic text-slate-300 leading-snug line-clamp-2">
+              <p id="ph-quote" class="text-[11px] italic text-slate-200 leading-snug line-clamp-2">
                 "RIP OpenIV. You ban our mods, we ban your income."
               </p>
               <div id="ph-author" class="text-[9px] font-mono text-cyan-400 truncate">
@@ -439,18 +557,19 @@
     </div>
 
     <!-- TIMEFRAME CONSENSUS & ENJOYMENT SUMMARY CARD -->
-    <div id="consensus-card" class="bg-surfaceCard rounded-2xl card-border p-5 sm:p-6 space-y-5 shadow-xl transition-all">
+    <div id="consensus-card" class="hud-card hud-corner rounded-2xl border border-slate-800/90 p-5 sm:p-6 space-y-5 shadow-2xl transition-all relative">
       
       <!-- Header Row: Title, Headline & Verdict Badges -->
       <div class="flex flex-col md:flex-row md:items-start justify-between gap-4 border-b border-slate-800/80 pb-4">
-        <div class="space-y-1">
-          <div class="flex items-center gap-2">
-            <span class="text-[10px] uppercase font-mono font-bold tracking-wider px-2 py-0.5 rounded bg-blue-500/10 text-cyan-400 border border-cyan-500/20">
-              Active Timeframe Consensus
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-0.5 rounded bg-blue-500/10 text-cyan-400 border border-cyan-500/30 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+              DOSSIER // CONSENSUS OBSERVATORY
             </span>
             <span id="cs-timeframe" class="font-mono text-xs font-semibold text-slate-300">Full 13-Year Timeline (2013–2026)</span>
           </div>
-          <h2 id="cs-title" class="text-lg sm:text-xl font-bold text-white tracking-tight">
+          <h2 id="cs-title" class="gta-heading text-xl sm:text-2xl font-bold text-white tracking-tight">
             Universal Acclaim &amp; Enduring Longevity
           </h2>
           <p id="cs-headline" class="text-xs text-slate-400">
@@ -460,32 +579,32 @@
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
           <!-- Player Sentiment Verdict Badge -->
-          <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700/80 flex items-center gap-2">
-            <span id="cs-verdict-dot" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <div class="px-3.5 py-2 rounded-xl bg-slate-950/90 border border-slate-700/80 flex items-center gap-2.5 shadow-sm">
+            <span id="cs-verdict-dot" class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse shadow-sm shadow-emerald-400/50"></span>
             <div>
-              <div class="text-[9px] uppercase font-mono text-slate-400">Player Consensus</div>
-              <div id="cs-verdict" class="text-xs font-bold text-emerald-400">83.9% Lifetime Positive</div>
+              <div class="text-[9px] uppercase font-mono font-bold text-slate-400">Player Consensus</div>
+              <div id="cs-verdict" class="text-xs font-mono font-bold text-emerald-400">83.9% Lifetime Positive</div>
             </div>
           </div>
 
           <!-- Critic Consensus Badge -->
-          <div class="px-3 py-1.5 rounded-xl bg-slate-900 border border-amber-500/20 flex items-center gap-2">
-            <span class="w-2 h-2 rounded-full bg-amber-400"></span>
+          <div class="px-3.5 py-2 rounded-xl bg-slate-950/90 border border-amber-500/30 flex items-center gap-2.5 shadow-sm">
+            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 shadow-sm shadow-amber-400/50"></span>
             <div>
-              <div class="text-[9px] uppercase font-mono text-slate-400">Critic Score</div>
-              <div id="cs-critic" class="text-xs font-bold text-amber-400">92.2 / 100</div>
+              <div class="text-[9px] uppercase font-mono font-bold text-slate-400">Critic Benchmark</div>
+              <div id="cs-critic" class="text-xs font-mono font-bold text-amber-400">92.2 / 100</div>
             </div>
           </div>
         </div>
       </div>
 
       <!-- Narrative Summary Paragraph -->
-      <div class="space-y-2">
-        <h4 class="text-xs uppercase font-mono font-bold text-slate-400 flex items-center gap-1.5">
+      <div class="space-y-2 bg-slate-950/40 p-3.5 rounded-xl border border-slate-800/80">
+        <h4 class="text-xs uppercase font-mono font-bold text-cyan-400 flex items-center gap-1.5">
           <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-          Review Data Consensus Analysis
+          TELEMETRY INTEL REPORT
         </h4>
-        <p id="cs-summary" class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+        <p id="cs-summary" class="text-xs sm:text-sm text-slate-300 leading-relaxed font-sans">
           Across 562,000+ verified Steam reviews and 141 professional critic reviews, Grand Theft Auto V stands as one of the most successful entertainment products in history.
         </p>
       </div>
@@ -494,10 +613,13 @@
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-1">
         
         <!-- Praises / Enjoyment Factors -->
-        <div class="bg-slate-900/60 rounded-xl p-3.5 border border-emerald-500/15 space-y-2">
-          <div class="text-xs font-bold text-emerald-400 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-            <span>What Players Enjoyed Most</span>
+        <div class="bg-slate-950/70 rounded-xl p-4 border border-emerald-500/25 space-y-2.5 shadow-sm shadow-emerald-500/5">
+          <div class="text-xs font-mono font-bold text-emerald-400 flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+              <span>WHAT PLAYERS ENJOYED MOST</span>
+            </span>
+            <span class="text-[9px] uppercase font-mono px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-bold">STREET &amp; HEIST PRAISE</span>
           </div>
           <ul id="cs-praises" class="space-y-1.5 text-xs text-slate-300">
             <!-- Dynamic items -->
@@ -505,10 +627,13 @@
         </div>
 
         <!-- Complaints / Pain Points -->
-        <div class="bg-slate-900/60 rounded-xl p-3.5 border border-red-500/15 space-y-2">
-          <div class="text-xs font-bold text-red-400 flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
-            <span>Friction Points &amp; Criticisms</span>
+        <div class="bg-slate-950/70 rounded-xl p-4 border border-red-500/25 space-y-2.5 shadow-sm shadow-red-500/5">
+          <div class="text-xs font-mono font-bold text-red-400 flex items-center justify-between">
+            <span class="flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/></svg>
+              <span>FRICTION POINTS &amp; CRITICISMS</span>
+            </span>
+            <span class="text-[9px] uppercase font-mono px-2 py-0.5 rounded bg-red-500/10 text-red-400 border border-red-500/20 font-bold">★ WANTED LEVEL ISSUES</span>
           </div>
           <ul id="cs-complaints" class="space-y-1.5 text-xs text-slate-300">
             <!-- Dynamic items -->
@@ -525,14 +650,14 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
             </svg>
             <h3 class="text-xs uppercase font-mono font-bold text-slate-300 tracking-wider">
-              Real Reviews from this Timeframe
+              VERIFIED REVIEWS FROM THIS TIMEFRAME
             </h3>
           </div>
           <div class="flex items-center gap-2">
-            <span id="cs-review-source-tag" class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-cyan-400 border border-cyan-500/20">
+            <span id="cs-review-source-tag" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-blue-500/10 text-cyan-400 border border-cyan-500/20">
               Steam Players &amp; Critics
             </span>
-            <span id="cs-review-count-badge" class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 border border-slate-700">
+            <span id="cs-review-count-badge" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-slate-900 text-slate-400 border border-slate-700">
               4 Reviews
             </span>
           </div>
@@ -545,13 +670,13 @@
       </div>
 
       <!-- Representative Highlight Quote Banner -->
-      <div class="bg-gradient-to-r from-slate-900/90 to-slate-900/50 rounded-xl p-3.5 border border-slate-800 flex items-start gap-3">
-        <span class="text-2xl text-cyan-500/50 font-serif leading-none shrink-0">“</span>
+      <div class="bg-gradient-to-r from-slate-950 to-slate-900/80 rounded-xl p-4 border border-cyan-500/25 flex items-start gap-3 shadow-inner">
+        <span class="text-3xl text-cyan-400/60 font-serif leading-none shrink-0">“</span>
         <div class="space-y-1">
-          <p id="cs-quote" class="text-xs italic text-slate-200 leading-relaxed">
+          <p id="cs-quote" class="text-xs sm:text-sm italic text-slate-200 leading-relaxed font-sans">
             One of the best open-world games ever created. Over a decade later, nothing quite matches the feeling of Los Santos with friends.
           </p>
-          <div id="cs-quote-author" class="text-[11px] font-mono text-cyan-400 font-medium">
+          <div id="cs-quote-author" class="text-[11px] font-mono text-cyan-400 font-semibold">
             — Steam Veteran (520 hrs playtime)
           </div>
         </div>
@@ -559,56 +684,62 @@
 
     </div>
     <!-- Playtime vs Satisfaction Paradox (Full-Width Scatter Plot) -->
-    <div class="bg-surfaceCard rounded-2xl card-border p-5 sm:p-6 space-y-5">
+    <div class="hud-card hud-corner rounded-2xl border border-slate-800/90 p-5 sm:p-6 space-y-5 shadow-2xl">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-0.5 rounded bg-blue-500/10 text-cyan-400 border border-cyan-500/30 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+              LIFECYCLE TELEMETRY // 562K STEAM REVIEWS
+            </span>
+          </div>
           <div class="flex flex-wrap items-center gap-2.5">
-            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              The Playtime vs. Sentiment Paradox
+            <h3 class="gta-heading text-lg sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+              THE PLAYTIME VS. SENTIMENT PARADOX
             </h3>
             <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-medium">
-              562k Verified Steam Reviews
+              562,054 Reviews
             </span>
             <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-medium">
-              845 Historical Cohort Observations
+              845 Observed Cohorts
             </span>
           </div>
           <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-4xl">
-            Player satisfaction peaks at 91.6% during the campaign honeymoon (2–20h), but steadily declines down to 71.2% among 1,000+ hour multiplayer veterans due to public lobby modders, weaponized griefing, and in-game economy inflation.
+            Player satisfaction peaks at 91.6% during the single-player honeymoon (2–20h), but steadily declines down to 71.2% among 1,000+ hour multiplayer veterans due to public lobby modders, weaponized griefing, and in-game economy inflation.
           </p>
         </div>
       </div>
 
-      <!-- Full-Width Lifecycle Stage Chips -->
+      <!-- Full-Width Lifecycle Stage Chips (GTA HUD Tactical Style) -->
       <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center text-[10px] font-mono">
-        <div class="bg-slate-900/80 rounded-xl p-3 border border-amber-500/30 shadow-sm">
-          <div class="text-amber-400 font-bold text-base sm:text-lg">59.2%</div>
-          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Refund Zone</div>
+        <div class="hud-card bg-slate-950/80 rounded-xl p-3 border border-amber-500/30 shadow-sm shadow-amber-500/5">
+          <div class="text-amber-400 font-bold text-base sm:text-lg glow-gold">59.2%</div>
+          <div class="gta-heading text-slate-200 font-bold text-xs mt-0.5 tracking-wider">Refund Zone</div>
           <div class="text-slate-400 text-[10px] mt-0.5">&lt; 2h Playtime</div>
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-3 border border-emerald-500/30 shadow-sm">
-          <div class="text-emerald-400 font-bold text-base sm:text-lg">91.6%</div>
-          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Campaign Peak</div>
+        <div class="hud-card bg-slate-950/80 rounded-xl p-3 border border-emerald-500/30 shadow-sm shadow-emerald-500/5">
+          <div class="text-emerald-400 font-bold text-base sm:text-lg glow-green">91.6%</div>
+          <div class="gta-heading text-emerald-300 font-bold text-xs mt-0.5 tracking-wider">Campaign Peak</div>
           <div class="text-slate-400 text-[10px] mt-0.5">2–20h Playtime</div>
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-3 border border-cyan-500/30 shadow-sm">
-          <div class="text-cyan-400 font-bold text-base sm:text-lg">87.5%</div>
-          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Story Climax</div>
+        <div class="hud-card bg-slate-950/80 rounded-xl p-3 border border-cyan-500/30 shadow-sm shadow-cyan-500/5">
+          <div class="text-cyan-400 font-bold text-base sm:text-lg glow-cyan">87.5%</div>
+          <div class="gta-heading text-cyan-300 font-bold text-xs mt-0.5 tracking-wider">Story Climax</div>
           <div class="text-slate-400 text-[10px] mt-0.5">20–50h Playtime</div>
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-3 border border-blue-500/30 shadow-sm">
+        <div class="hud-card bg-slate-950/80 rounded-xl p-3 border border-blue-500/30 shadow-sm shadow-blue-500/5">
           <div class="text-blue-400 font-bold text-base sm:text-lg">82.3%</div>
-          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Early Online</div>
+          <div class="gta-heading text-blue-300 font-bold text-xs mt-0.5 tracking-wider">Early Online</div>
           <div class="text-slate-400 text-[10px] mt-0.5">50–150h Playtime</div>
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-3 border border-yellow-500/30 shadow-sm">
+        <div class="hud-card bg-slate-950/80 rounded-xl p-3 border border-yellow-500/30 shadow-sm shadow-yellow-500/5">
           <div class="text-yellow-400 font-bold text-base sm:text-lg">78.0%</div>
-          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Business Meta</div>
+          <div class="gta-heading text-yellow-300 font-bold text-xs mt-0.5 tracking-wider">Business Meta</div>
           <div class="text-slate-400 text-[10px] mt-0.5">150–500h Playtime</div>
         </div>
-        <div class="bg-slate-900/80 rounded-xl p-3 border border-rose-500/30 shadow-sm">
+        <div class="hud-card bg-slate-950/80 rounded-xl p-3 border border-rose-500/30 shadow-sm shadow-rose-500/5">
           <div class="text-rose-400 font-bold text-base sm:text-lg">71.2%</div>
-          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Veteran Fatigue</div>
+          <div class="gta-heading text-rose-300 font-bold text-xs mt-0.5 tracking-wider">Veteran Fatigue</div>
           <div class="text-slate-400 text-[10px] mt-0.5">500h+ Playtime</div>
         </div>
       </div>
@@ -631,15 +762,21 @@
     </div>
 
     <!-- MILESTONE CHRONICLE: SLIDABLE TIMELINE CAROUSEL -->
-    <div class="bg-surfaceCard rounded-2xl card-border p-5 sm:p-6 space-y-5 overflow-hidden">
+    <div class="hud-card hud-corner rounded-2xl border border-slate-800/90 p-5 sm:p-6 space-y-5 overflow-hidden shadow-2xl">
       <!-- Header with Navigation Controls -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
         <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-[10px] uppercase font-mono font-bold tracking-widest px-2.5 py-0.5 rounded bg-blue-500/10 text-cyan-400 border border-cyan-500/30 flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-cyan-400 animate-pulse"></span>
+              HISTORICAL DOSSIER // 13 YEARS IN LOS SANTOS
+            </span>
+          </div>
           <div class="flex items-center gap-2.5">
-            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
-              Milestone Chronicle: 13 Years of Grand Theft Auto V
+            <h3 class="gta-heading text-lg sm:text-2xl font-bold text-white tracking-tight flex items-center gap-2">
+              MILESTONE CHRONICLE (2013–2026)
             </h3>
-            <span id="milestone-counter-badge" class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-blue-500/10 text-cyan-400 border border-cyan-500/20 font-medium">
+            <span id="milestone-counter-badge" class="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-blue-500/10 text-cyan-400 border border-cyan-500/20">
               16 Key Milestones
             </span>
           </div>
@@ -650,16 +787,16 @@
 
         <!-- Carousel Slider Controls -->
         <div class="flex items-center gap-3 self-end sm:self-center">
-          <span id="milestone-current-pill" class="text-xs font-mono text-slate-300 font-medium bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800">
+          <span id="milestone-current-pill" class="text-xs font-mono text-cyan-300 font-bold bg-slate-950/90 px-3 py-1.5 rounded-lg border border-slate-800 shadow-sm">
             Event 1 of 16
           </span>
           <div class="flex items-center gap-2">
-            <button id="milestone-prev-btn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 hover:border-cyan-500/50 text-slate-300 hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-medium shadow-sm" aria-label="Previous milestone">
+            <button id="milestone-prev-btn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-400 text-slate-300 hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-mono font-bold shadow-sm" aria-label="Previous milestone">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
-              <span class="hidden sm:inline">Prev</span>
+              <span class="hidden sm:inline">PREV</span>
             </button>
-            <button id="milestone-next-btn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 hover:border-cyan-500/50 text-slate-300 hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-medium shadow-sm" aria-label="Next milestone">
-              <span class="hidden sm:inline">Next</span>
+            <button id="milestone-next-btn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700/80 hover:border-cyan-400 text-slate-300 hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-mono font-bold shadow-sm" aria-label="Next milestone">
+              <span class="hidden sm:inline">NEXT</span>
               <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
@@ -707,8 +844,8 @@
       <!-- Slidable Cards Viewport -->
       <div class="relative w-full overflow-hidden">
         <!-- Subtle gradient vignettes on edges to enhance depth -->
-        <div class="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-surfaceCard to-transparent z-20"></div>
-        <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-surfaceCard to-transparent z-20"></div>
+        <div class="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-[#0b101f] to-transparent z-20"></div>
+        <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-[#0b101f] to-transparent z-20"></div>
 
         <div id="milestone-slider" class="flex items-stretch gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-8 sm:px-20 scrollbar-none" style="scrollbar-width: none; -ms-overflow-style: none;">
           <!-- Populated dynamically by app.js -->
