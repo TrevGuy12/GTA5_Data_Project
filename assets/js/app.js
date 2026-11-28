@@ -1542,9 +1542,9 @@ document.addEventListener("DOMContentLoaded", () => {
 
   if (btnToggleBg && bgLandscapeImg) {
     const vistaModes = [
-      { label: "FADED", opacity: "0.14" },
-      { label: "WARM DUSK", opacity: "0.26" },
-      { label: "SUBTLE", opacity: "0.07" },
+      { label: "FADED", opacity: "0.08" },
+      { label: "WARM DUSK", opacity: "0.15" },
+      { label: "SUBTLE", opacity: "0.04" },
       { label: "OFF", opacity: "0" }
     ];
     let vistaIdx = 0;
