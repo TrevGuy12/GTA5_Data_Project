@@ -374,7 +374,7 @@ document.addEventListener("DOMContentLoaded", () => {
         csReviewsGrid.innerHTML = reviews.map(r => {
           if (r.type === "critic") {
             return `
-              <div class="hud-card rounded-xl p-3.5 border border-amber-300 hover:border-amber-500 shadow-sm transition flex flex-col justify-between gap-2.5 bg-white">
+              <div class="hud-card rounded-xl p-3.5 border border-amber-300 hover:border-amber-500 shadow-sm transition flex flex-col justify-between gap-2.5">
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
@@ -407,7 +407,7 @@ document.addEventListener("DOMContentLoaded", () => {
             const personaLabel = isPos ? "🟢 Verified Steam Citizen" : "🔴 Wanted / Community Protest";
 
             return `
-              <div class="hud-card rounded-xl p-3.5 border ${borderStyle} transition flex flex-col justify-between gap-2.5 bg-white">
+              <div class="hud-card rounded-xl p-3.5 border ${borderStyle} transition flex flex-col justify-between gap-2.5">
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${badgeClass} flex items-center gap-1">
@@ -1258,7 +1258,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 font-bold">🚀 MAJOR EXPANSION</span>`;
 
       return `
-        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-stone-200 p-5 flex flex-col justify-between cursor-pointer select-none bg-white shadow-md" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
+        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-stone-200 p-5 flex flex-col justify-between cursor-pointer select-none shadow-md" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
           
           <!-- Card Header -->
           <div class="space-y-3">
