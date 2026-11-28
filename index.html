@@ -603,32 +603,69 @@
       </div>
     </div>
 
-    <!-- FULL MILESTONE CHRONICLE TABLE -->
-    <div class="bg-surfaceCard rounded-2xl card-border overflow-hidden">
-      <div class="p-5 border-b border-slate-800">
-        <h3 class="text-base font-bold text-white">Milestone Chronicle: 13 Years of Grand Theft Auto V</h3>
-        <p class="text-xs text-slate-400 mt-1">
-          Every major DLC, remaster launch, free giveaway, and community revolt mapped against Player Sentiment and Critic Scores.
-        </p>
+    <!-- MILESTONE CHRONICLE: SLIDABLE TIMELINE CAROUSEL -->
+    <div class="bg-surfaceCard rounded-2xl card-border p-5 sm:p-6 space-y-5 overflow-hidden">
+      <!-- Header with Navigation Controls -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-800/80 pb-4">
+        <div>
+          <div class="flex items-center gap-2.5">
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
+              Milestone Chronicle: 13 Years of Grand Theft Auto V
+            </h3>
+            <span id="milestone-counter-badge" class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-blue-500/10 text-cyan-400 border border-cyan-500/20 font-medium">
+              16 Key Milestones
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-3xl">
+            Slide through key DLC updates, platform launches, free giveaways, and community revolts. The active event is highlighted while surrounding cards softly blur.
+          </p>
+        </div>
+
+        <!-- Carousel Slider Controls -->
+        <div class="flex items-center gap-3 self-end sm:self-center">
+          <span id="milestone-current-pill" class="text-xs font-mono text-slate-300 font-medium bg-slate-900/80 px-3 py-1.5 rounded-lg border border-slate-800">
+            Event 1 of 16
+          </span>
+          <div class="flex items-center gap-2">
+            <button id="milestone-prev-btn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 hover:border-cyan-500/50 text-slate-300 hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-medium shadow-sm" aria-label="Previous milestone">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+              <span class="hidden sm:inline">Prev</span>
+            </button>
+            <button id="milestone-next-btn" class="p-2 sm:px-3 sm:py-2 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700/80 hover:border-cyan-500/50 text-slate-300 hover:text-white transition-all disabled:opacity-30 disabled:pointer-events-none flex items-center gap-1.5 text-xs font-medium shadow-sm" aria-label="Next milestone">
+              <span class="hidden sm:inline">Next</span>
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+            </button>
+          </div>
+        </div>
       </div>
 
-      <div class="overflow-x-auto">
-        <table class="w-full text-left">
-          <thead>
-            <tr class="border-b border-slate-800 bg-slate-900/60 text-[11px] font-mono text-slate-400 uppercase">
-              <th class="py-3 px-4">Period</th>
-              <th class="py-3">Milestone Event</th>
-              <th class="py-3 text-center">Category</th>
-              <th class="py-3 text-center">Critics</th>
-              <th class="py-3 text-center">Player %</th>
-              <th class="py-3 text-center">Monthly Volume</th>
-              <th class="py-3 px-4 text-right">Action</th>
-            </tr>
-          </thead>
-          <tbody id="milestones-full-table" class="divide-y divide-slate-800/40">
-            <!-- Populated dynamically by app.js -->
-          </tbody>
-        </table>
+      <!-- Scrubber Mini-Track (Clickable timeline pips) -->
+      <div class="relative py-1">
+        <div id="milestone-track" class="flex items-center gap-2 overflow-x-auto pb-2 scrollbar-none px-1">
+          <!-- Populated dynamically by app.js: clickable date chips -->
+        </div>
+      </div>
+
+      <!-- Slidable Cards Viewport -->
+      <div class="relative w-full overflow-hidden">
+        <!-- Subtle gradient vignettes on edges to enhance depth -->
+        <div class="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-surfaceCard to-transparent z-20"></div>
+        <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-surfaceCard to-transparent z-20"></div>
+
+        <div id="milestone-slider" class="flex items-stretch gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-8 sm:px-20 scrollbar-none" style="scrollbar-width: none; -ms-overflow-style: none;">
+          <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Footer Info Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-slate-400 border-t border-slate-800/80 pt-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block shadow-sm"></span>
+          <span>Click any card or the "Zoom" button to inspect that milestone on the graph</span>
+        </div>
+        <div class="text-slate-500">
+          Slide horizontally with trackpad, drag, or arrow keys
+        </div>
       </div>
     </div>
 

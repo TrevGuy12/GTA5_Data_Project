@@ -1197,39 +1197,247 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  // Populate Full Milestone Table
-  const milestoneTable = document.getElementById("milestones-full-table");
-  if (milestoneTable && data.milestones) {
-    milestoneTable.innerHTML = data.milestones.map(m => {
+  // Initialize Slidable Milestone Chronicle Timeline Carousel
+  function initMilestoneCarousel() {
+    const slider = document.getElementById("milestone-slider");
+    const track = document.getElementById("milestone-track");
+    const prevBtn = document.getElementById("milestone-prev-btn");
+    const nextBtn = document.getElementById("milestone-next-btn");
+    const currentPill = document.getElementById("milestone-current-pill");
+    const counterBadge = document.getElementById("milestone-counter-badge");
+
+    if (!slider || !data.milestones || !data.milestones.length) return;
+
+    const milestones = data.milestones;
+    if (counterBadge) counterBadge.textContent = `${milestones.length} Key Milestones`;
+
+    // 1. Populate Timeline Track Pips
+    if (track) {
+      track.innerHTML = milestones.map((m, idx) => {
+        return `
+          <button data-idx="${idx}" class="milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-cyan-300 hover:border-cyan-500/40">
+            ${m.date}
+          </button>
+        `;
+      }).join("");
+
+      track.querySelectorAll(".milestone-pip").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const idx = parseInt(btn.dataset.idx, 10);
+          scrollToMilestone(idx, true);
+        });
+      });
+    }
+
+    // 2. Populate Milestone Cards in Slider
+    slider.innerHTML = milestones.map((m, idx) => {
       const isBomb = m.impact === "negative";
       const isLegend = m.impact === "legendary";
-      const pillClass = isBomb
-        ? "bg-red-500/10 text-red-400 border-red-500/20"
+
+      const tagClass = isBomb
+        ? "bg-red-500/10 text-red-400 border-red-500/30"
         : isLegend
-        ? "bg-purple-500/10 text-purple-400 border-purple-500/20"
-        : "bg-emerald-500/10 text-emerald-400 border-emerald-500/20";
+        ? "bg-purple-500/10 text-purple-400 border-purple-500/30"
+        : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+
+      const impactBadge = isBomb
+        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-red-950/80 text-red-300 border border-red-500/30 flex items-center gap-1">⚠️ Community Revolt</span>`
+        : isLegend
+        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-purple-950/80 text-purple-300 border border-purple-500/30 flex items-center gap-1">⭐ Landmark Launch</span>`
+        : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">🚀 Major Expansion</span>`;
 
       return `
-        <tr class="border-b border-slate-800 hover:bg-slate-800/40 text-xs transition-colors">
-          <td class="py-3 px-4 font-mono font-bold text-slate-300">${m.date}</td>
-          <td class="py-3">
-            <div class="font-semibold text-slate-100">${m.title}</div>
-            <div class="text-[11px] text-slate-400 mt-0.5 line-clamp-1">${m.desc}</div>
-          </td>
-          <td class="py-3 text-center">
-            <span class="px-2 py-0.5 rounded text-[10px] font-semibold uppercase border ${pillClass}">${m.tag}</span>
-          </td>
-          <td class="py-3 text-center font-mono font-bold text-amber-400">${m.critic_avg ? m.critic_avg + "/100" : (m.critic_cum ? "~" + m.critic_cum : "-")}</td>
-          <td class="py-3 text-center font-mono font-bold ${isBomb ? 'text-red-400' : 'text-cyan-400'}">${m.player_pct ? m.player_pct + "%" : "Pre-PC"}</td>
-          <td class="py-3 text-center font-mono text-slate-400">${m.player_vol ? m.player_vol.toLocaleString() : "-"}</td>
-          <td class="py-3 px-4 text-right">
-            <button onclick="jumpToMilestone('${m.date}')" class="px-2 py-1 rounded bg-blue-600/20 hover:bg-blue-600 border border-blue-500/30 hover:border-transparent text-blue-400 hover:text-white transition-all text-[11px] font-medium">
-              Zoom In
+        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] bg-slate-900/90 rounded-2xl border p-5 flex flex-col justify-between cursor-pointer transition-all duration-300 ease-out select-none shadow-lg">
+          
+          <!-- Card Header -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <span class="font-mono font-bold text-sm text-cyan-400">${m.date}</span>
+                <span class="text-[10px] uppercase font-semibold px-2 py-0.5 rounded-full border ${tagClass}">${m.tag}</span>
+              </div>
+              ${impactBadge}
+            </div>
+
+            <h4 class="font-bold text-base sm:text-lg text-white leading-snug line-clamp-2">
+              ${m.title}
+            </h4>
+
+            <p class="text-xs text-slate-300/90 leading-relaxed line-clamp-3 sm:line-clamp-4">
+              ${m.desc}
+            </p>
+          </div>
+
+          <!-- Card Metrics & Action -->
+          <div class="space-y-3 pt-4 border-t border-slate-800/80 mt-4">
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/60">
+                <div class="text-[9px] font-mono text-slate-400 uppercase">Critics</div>
+                <div class="font-mono font-bold text-amber-400 text-xs sm:text-sm mt-0.5">
+                  ${m.critic_avg ? m.critic_avg + "/100" : (m.critic_cum ? "~" + m.critic_cum : "Pre-PC")}
+                </div>
+              </div>
+              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/60">
+                <div class="text-[9px] font-mono text-slate-400 uppercase">Player %</div>
+                <div class="font-mono font-bold ${isBomb ? 'text-red-400' : 'text-cyan-400'} text-xs sm:text-sm mt-0.5">
+                  ${m.player_pct ? m.player_pct + "%" : "Pre-PC"}
+                </div>
+              </div>
+              <div class="bg-slate-950/80 rounded-xl p-2 border border-slate-800/60">
+                <div class="text-[9px] font-mono text-slate-400 uppercase">Volume</div>
+                <div class="font-mono font-bold text-slate-200 text-xs sm:text-sm mt-0.5">
+                  ${m.player_vol ? (m.player_vol > 9999 ? (m.player_vol/1000).toFixed(0) + 'k' : m.player_vol.toLocaleString()) : "-"}
+                </div>
+              </div>
+            </div>
+
+            <button onclick="event.stopPropagation(); jumpToMilestone('${m.date}')" class="zoom-btn w-full py-2 px-3 rounded-xl bg-blue-600/20 hover:bg-blue-600 border border-blue-500/30 hover:border-transparent text-blue-400 hover:text-white transition-all text-xs font-medium flex items-center justify-center gap-1.5 shadow-sm">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
+              <span>Zoom Timeline to ${m.date}</span>
             </button>
-          </td>
-        </tr>
+          </div>
+
+        </div>
       `;
     }).join("");
+
+    const cards = slider.querySelectorAll(".milestone-card");
+    const pips = track ? track.querySelectorAll(".milestone-pip") : [];
+    let activeIndex = 0;
+    let isProgrammaticScroll = false;
+
+    // Function to update visual states of cards (active pop-out vs blurred surrounding)
+    function updateCardStates(centerIdx) {
+      activeIndex = Math.max(0, Math.min(milestones.length - 1, centerIdx));
+
+      // Update Prev / Next buttons
+      if (prevBtn) prevBtn.disabled = activeIndex <= 0;
+      if (nextBtn) nextBtn.disabled = activeIndex >= milestones.length - 1;
+
+      // Update Counter Pill
+      if (currentPill) {
+        const curM = milestones[activeIndex];
+        currentPill.textContent = `${activeIndex + 1} of ${milestones.length} • ${curM.date}`;
+      }
+
+      // Update Pips
+      pips.forEach((pip, idx) => {
+        if (idx === activeIndex) {
+          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all duration-200 border bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-sm shadow-cyan-500/20 scale-105";
+          pip.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+        } else {
+          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-cyan-300 hover:border-cyan-500/40";
+        }
+      });
+
+      // Update Cards: Pop out active card, softly blur cards not viewed
+      cards.forEach((card, idx) => {
+        const m = milestones[idx];
+        const isBomb = m.impact === "negative";
+        const isLegend = m.impact === "legendary";
+
+        if (idx === activeIndex) {
+          // Active Center Card: Pop out, full scale, crisp with no blur, glowing colored border
+          const activeBorder = isBomb
+            ? "border-red-500/90 shadow-2xl shadow-red-500/20 ring-1 ring-red-500/40"
+            : isLegend
+            ? "border-purple-500/90 shadow-2xl shadow-purple-500/20 ring-1 ring-purple-500/40"
+            : "border-cyan-500/90 shadow-2xl shadow-cyan-500/20 ring-1 ring-cyan-500/40";
+
+          card.className = `milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] bg-slate-900 rounded-2xl border ${activeBorder} p-5 flex flex-col justify-between cursor-pointer transition-all duration-300 ease-out select-none scale-100 opacity-100 filter-none z-10`;
+        } else {
+          // Surrounding Cards: slightly scaled down, softly blurred, lower opacity
+          card.className = "milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] bg-slate-900/80 rounded-2xl border border-slate-800/80 p-5 flex flex-col justify-between cursor-pointer transition-all duration-300 ease-out select-none scale-[0.93] opacity-55 filter blur-[1.5px] hover:blur-none hover:opacity-85 hover:scale-[0.96] z-0";
+        }
+      });
+    }
+
+    // Smooth scroll to a specific milestone card
+    function scrollToMilestone(idx, smooth = true) {
+      if (idx < 0 || idx >= cards.length) return;
+      isProgrammaticScroll = true;
+      const card = cards[idx];
+      const sliderWidth = slider.offsetWidth;
+      const cardLeft = card.offsetLeft;
+      const cardWidth = card.offsetWidth;
+      const targetScroll = cardLeft - (sliderWidth / 2) + (cardWidth / 2);
+
+      slider.scrollTo({
+        left: targetScroll,
+        behavior: smooth ? "smooth" : "auto"
+      });
+
+      updateCardStates(idx);
+      setTimeout(() => { isProgrammaticScroll = false; }, smooth ? 500 : 50);
+    }
+
+    // Scroll listener with RAF throttling to detect center card on manual swipe/drag
+    let scrollRaf = null;
+    slider.addEventListener("scroll", () => {
+      if (isProgrammaticScroll) return;
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
+
+      scrollRaf = requestAnimationFrame(() => {
+        const sliderCenter = slider.scrollLeft + (slider.offsetWidth / 2);
+        let closestIdx = 0;
+        let minDiff = Infinity;
+
+        cards.forEach((card, idx) => {
+          const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+          const diff = Math.abs(cardCenter - sliderCenter);
+          if (diff < minDiff) {
+            minDiff = diff;
+            closestIdx = idx;
+          }
+        });
+
+        if (closestIdx !== activeIndex) {
+          updateCardStates(closestIdx);
+        }
+      });
+    });
+
+    // Card click: brings card to center
+    cards.forEach((card, idx) => {
+      card.addEventListener("click", () => {
+        if (idx !== activeIndex) {
+          scrollToMilestone(idx, true);
+        }
+      });
+    });
+
+    // Prev / Next button clicks
+    if (prevBtn) {
+      prevBtn.addEventListener("click", () => {
+        if (activeIndex > 0) {
+          scrollToMilestone(activeIndex - 1, true);
+        }
+      });
+    }
+
+    if (nextBtn) {
+      nextBtn.addEventListener("click", () => {
+        if (activeIndex < milestones.length - 1) {
+          scrollToMilestone(activeIndex + 1, true);
+        }
+      });
+    }
+
+    // Hook jumpToMilestone to also center the milestone card in this carousel
+    const origJump = window.jumpToMilestone;
+    window.jumpToMilestone = function(dateStr) {
+      if (typeof origJump === "function") {
+        origJump(dateStr);
+      }
+      const targetIdx = milestones.findIndex(m => m.date === dateStr);
+      if (targetIdx !== -1) {
+        scrollToMilestone(targetIdx, true);
+      }
+    };
+
+    // Initialize carousel on 2017-06 (The iconic review bomb milestone)
+    const startIdx = milestones.findIndex(m => m.date === "2017-06");
+    scrollToMilestone(startIdx !== -1 ? startIdx : 0, false);
   }
 
   // Hide floating plot hover card on mouse leave
@@ -1243,10 +1451,11 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Initialize dropdowns, charts, and consensus
+  // Initialize dropdowns, charts, carousel, and consensus
   populateMonthDropdown("all");
   initChart();
   initPlaytimeScatterChart();
+  initMilestoneCarousel();
   updateConsensusCard("all", "all");
 
   // Set default inspector to 2017-06 (The iconic review bomb)
