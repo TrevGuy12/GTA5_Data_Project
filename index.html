@@ -93,8 +93,7 @@
     /* Apple Blurred Glass System (Light Mode: Silica Frosted Glass) */
     .hud-card {
       position: relative;
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
+      contain: layout paint;
       background: rgba(255, 255, 255, 0.42) !important;
       -webkit-backdrop-filter: blur(16px) saturate(180%) contrast(102%) !important;
       backdrop-filter: blur(16px) saturate(180%) contrast(102%) !important;
@@ -261,8 +260,7 @@
     }
     html.dark .hud-card {
       position: relative;
-      transform: translateZ(0);
-      -webkit-transform: translateZ(0);
+      contain: layout paint;
       background: rgba(14, 18, 28, 0.42) !important;
       -webkit-backdrop-filter: blur(16px) saturate(180%) contrast(105%) !important;
       backdrop-filter: blur(16px) saturate(180%) contrast(105%) !important;
@@ -573,6 +571,14 @@
     }
     html.dark .to-orange-50 {
       --tw-gradient-to: rgba(234, 88, 12, 0.12) var(--tw-gradient-to-position) !important;
+    }
+
+    /* Off-screen card rendering isolation for 60fps scrolling */
+    #consensus-card,
+    #playtime-card,
+    #milestone-carousel-card {
+      content-visibility: auto;
+      contain-intrinsic-size: 1px 750px;
     }
   </style>
 </head>
@@ -1160,7 +1166,7 @@
     </div>
 
     <!-- Playtime vs Satisfaction Paradox (Full-Width Scatter Plot) -->
-    <div class="hud-card hud-corner rounded-2xl border border-stone-200 p-5 sm:p-6 space-y-5 shadow-lg">
+    <div id="playtime-card" class="hud-card hud-corner rounded-2xl border border-stone-200 p-5 sm:p-6 space-y-5 shadow-lg">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2 mb-1">
@@ -1238,7 +1244,7 @@
     </div>
 
     <!-- MILESTONE CHRONICLE: SLIDABLE TIMELINE CAROUSEL -->
-    <div class="hud-card hud-corner rounded-2xl border border-stone-200 p-5 sm:p-6 space-y-5 overflow-hidden shadow-lg">
+    <div id="milestone-carousel-card" class="hud-card hud-corner rounded-2xl border border-stone-200 p-5 sm:p-6 space-y-5 overflow-hidden shadow-lg">
       <!-- Header with Navigation Controls -->
       <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-stone-200 pb-4">
         <div>
