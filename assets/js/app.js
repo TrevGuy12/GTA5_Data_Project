@@ -299,12 +299,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Color styling on badge dot & text
     const colorMap = {
-      emerald: { text: "text-emerald-400", dot: "bg-emerald-400" },
-      green: { text: "text-emerald-400", dot: "bg-emerald-400" },
-      cyan: { text: "text-emerald-400", dot: "bg-emerald-400" },
-      blue: { text: "text-sky-400", dot: "bg-sky-400" },
-      amber: { text: "text-amber-400", dot: "bg-amber-400" },
-      red: { text: "text-red-400", dot: "bg-red-400 animate-ping" },
+      emerald: { text: "text-emerald-700", dot: "bg-emerald-600" },
+      green: { text: "text-emerald-700", dot: "bg-emerald-600" },
+      cyan: { text: "text-emerald-700", dot: "bg-emerald-600" },
+      blue: { text: "text-sky-700", dot: "bg-sky-600" },
+      amber: { text: "text-amber-800", dot: "bg-amber-600" },
+      red: { text: "text-red-700", dot: "bg-red-600 animate-ping" },
     };
     const cObj = colorMap[info.verdict_color] || colorMap.emerald;
 
@@ -319,7 +319,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (csPraises && info.praises) {
       csPraises.innerHTML = info.praises.map(p => `
         <li class="flex items-start gap-2">
-          <span class="text-emerald-400 shrink-0 font-bold text-sm leading-tight">✓</span>
+          <span class="text-emerald-700 shrink-0 font-bold text-sm leading-tight">✓</span>
           <span class="leading-relaxed">${p}</span>
         </li>
       `).join("");
@@ -329,7 +329,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (csComplaints && info.complaints) {
       csComplaints.innerHTML = info.complaints.map(c => `
         <li class="flex items-start gap-2">
-          <span class="text-red-400 shrink-0 font-bold text-sm leading-tight">✕</span>
+          <span class="text-red-700 shrink-0 font-bold text-sm leading-tight">✕</span>
           <span class="leading-relaxed">${c}</span>
         </li>
       `).join("");
@@ -365,7 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (reviews.length === 0) {
         csReviewsGrid.innerHTML = `
-          <div class="col-span-full py-8 text-center text-xs text-zinc-500 bg-[#10121a] rounded-xl border border-zinc-800">
+          <div class="col-span-full py-8 text-center text-xs text-stone-500 bg-stone-50 rounded-xl border border-stone-200">
             No sampled reviews found for this specific timeframe.
           </div>
         `;
@@ -373,58 +373,58 @@ document.addEventListener("DOMContentLoaded", () => {
         csReviewsGrid.innerHTML = reviews.map(r => {
           if (r.type === "critic") {
             return `
-              <div class="hud-card rounded-xl p-3.5 border border-amber-500/30 hover:border-amber-500/60 shadow-sm shadow-amber-500/5 transition flex flex-col justify-between gap-2.5">
+              <div class="hud-card rounded-xl p-3.5 border border-amber-300 hover:border-amber-500 shadow-sm transition flex flex-col justify-between gap-2.5 bg-white">
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
-                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
+                    <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1">
                       <span>★</span> Critic Score: ${r.score}
                     </span>
-                    <span class="text-[10px] font-mono text-zinc-400">${r.date}</span>
+                    <span class="text-[10px] font-mono text-stone-500">${r.date}</span>
                   </div>
-                  <div class="text-xs font-bold text-white flex items-center gap-1.5">
+                  <div class="text-xs font-bold text-stone-900 flex items-center gap-1.5">
                     <span>${escapeHtml(r.author)}</span>
                   </div>
-                  <div class="text-[11px] text-zinc-400 font-mono">${escapeHtml(r.outlet || "")} ${r.platform ? "• " + escapeHtml(r.platform) : ""}</div>
+                  <div class="text-[11px] text-stone-500 font-mono">${escapeHtml(r.outlet || "")} ${r.platform ? "• " + escapeHtml(r.platform) : ""}</div>
                 </div>
-                <p class="text-xs text-zinc-300 leading-relaxed italic bg-[#0c0e14]/70 p-2.5 rounded-lg border border-zinc-800">
+                <p class="text-xs text-stone-700 leading-relaxed italic bg-stone-50 p-2.5 rounded-lg border border-stone-200 font-sans">
                   "${escapeHtml(r.text)}"
                 </p>
-                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-zinc-800">
-                  <span class="text-amber-400/90 font-semibold flex items-center gap-1">💼 OpenCritic Journalist</span>
-                  <span class="text-zinc-500">Official Media Review</span>
+                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-stone-200">
+                  <span class="text-amber-800 font-bold flex items-center gap-1">💼 OpenCritic Journalist</span>
+                  <span class="text-stone-500">Official Media Review</span>
                 </div>
               </div>
             `;
           } else {
             const isPos = r.voted_up;
             const badgeClass = isPos
-              ? "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30"
-              : "bg-red-500/15 text-red-400 border border-red-500/30";
+              ? "bg-emerald-100 text-emerald-800 border border-emerald-300"
+              : "bg-red-100 text-red-800 border border-red-300";
             const badgeIcon = isPos ? "👍" : "👎";
             const badgeText = isPos ? "Recommended" : "Not Recommended";
-            const borderStyle = isPos ? "border-zinc-800 hover:border-emerald-500/40" : "border-red-500/30 hover:border-red-500/60 shadow-sm shadow-red-500/5";
+            const borderStyle = isPos ? "border-stone-200 hover:border-emerald-400" : "border-red-300 hover:border-red-400 shadow-sm";
             const personaLabel = isPos ? "🟢 Verified Steam Citizen" : "🔴 Wanted / Community Protest";
 
             return `
-              <div class="hud-card rounded-xl p-3.5 border ${borderStyle} transition flex flex-col justify-between gap-2.5">
+              <div class="hud-card rounded-xl p-3.5 border ${borderStyle} transition flex flex-col justify-between gap-2.5 bg-white">
                 <div class="space-y-1.5">
                   <div class="flex items-center justify-between gap-2">
                     <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${badgeClass} flex items-center gap-1">
                       <span>${badgeIcon}</span> ${badgeText}
                     </span>
-                    <span class="text-[10px] font-mono text-zinc-400">${r.date}</span>
+                    <span class="text-[10px] font-mono text-stone-500">${r.date}</span>
                   </div>
                   <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-zinc-200">${escapeHtml(r.author || "Verified Steam Player")}</span>
-                    <span class="text-[11px] font-mono text-amber-400 font-semibold">${r.playtime != null ? r.playtime + " hrs on record" : ""}</span>
+                    <span class="font-bold text-stone-900">${escapeHtml(r.author || "Verified Steam Player")}</span>
+                    <span class="text-[11px] font-mono text-amber-800 font-bold">${r.playtime != null ? r.playtime + " hrs on record" : ""}</span>
                   </div>
                 </div>
-                <p class="text-xs text-zinc-300 leading-relaxed italic bg-[#0c0e14]/70 p-2.5 rounded-lg border border-zinc-800">
+                <p class="text-xs text-stone-700 leading-relaxed italic bg-stone-50 p-2.5 rounded-lg border border-stone-200 font-sans">
                   "${escapeHtml(r.text)}"
                 </p>
-                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-zinc-800">
-                  <span class="${isPos ? 'text-emerald-400/90' : 'text-red-400/90'} font-semibold">${personaLabel}</span>
-                  <span class="text-zinc-400">${r.helpful ? r.helpful.toLocaleString() + " found helpful" : "Verified Telemetry"}</span>
+                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-stone-200">
+                  <span class="${isPos ? 'text-emerald-700' : 'text-red-700'} font-bold">${personaLabel}</span>
+                  <span class="text-stone-500">${r.helpful ? r.helpful.toLocaleString() + " found helpful" : "Verified Telemetry"}</span>
                 </div>
               </div>
             `;
@@ -459,29 +459,29 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const datasets = [];
 
-    // Volume Bars (bottom Y2 axis)
+    // Volume Bars (bottom Y2 axis) - Warm California Sand/Amber Bars
     if (showVolume) {
       datasets.push({
         type: "bar",
         label: "Player Review Volume",
         data: volumeData,
         yAxisID: "yVolume",
-        backgroundColor: "rgba(255, 199, 44, 0.18)",
-        hoverBackgroundColor: "rgba(255, 199, 44, 0.45)",
+        backgroundColor: "rgba(217, 119, 6, 0.22)",
+        hoverBackgroundColor: "rgba(217, 119, 6, 0.45)",
         borderRadius: isZoomedIn ? 4 : 2,
         order: 5,
         barPercentage: isZoomedIn ? 0.6 : 0.8,
       });
     }
 
-    // Critic Benchmark Line
+    // Critic Benchmark Line - Rich Rockstar Amber / Gold
     if (showCriticBench) {
       datasets.push({
         type: "line",
         label: "Critic Consensus Benchmark (~92%)",
         data: criticBenchData,
         yAxisID: "yScore",
-        borderColor: "#ffc72c",
+        borderColor: "#d97706",
         borderWidth: 2,
         borderDash: [5, 4],
         pointRadius: 0,
@@ -499,7 +499,7 @@ document.addEventListener("DOMContentLoaded", () => {
         data: criticScoreData,
         yAxisID: "yScore",
         borderColor: "transparent",
-        backgroundColor: "#ffc72c",
+        backgroundColor: "#d97706",
         pointBackgroundColor: "#ffc72c",
         pointBorderColor: "#78350f",
         pointBorderWidth: 1.5,
@@ -521,7 +521,7 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Player Monthly Raw %",
         data: playerRawData,
         yAxisID: "yScore",
-        borderColor: "rgba(56, 189, 248, 0.4)",
+        borderColor: "rgba(2, 132, 199, 0.35)",
         borderWidth: isZoomedIn ? 2 : 1.5,
         pointRadius: activeTimeline.map(() => (isZoomedIn ? 4 : 1.5)),
         pointHoverRadius: 7,
@@ -531,25 +531,25 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     }
 
-    // Player 3-Month Rolling Trend (Primary Bold Line)
+    // Player 3-Month Rolling Trend (Primary Bold Line) - Pacific Ocean Blue
     if (showRolling) {
       datasets.push({
         type: "line",
         label: "Player 3-Mo Rolling Trend",
         data: playerRollingData,
         yAxisID: "yScore",
-        borderColor: "#38bdf8",
+        borderColor: "#0284c7",
         borderWidth: isZoomedIn ? 3.5 : 3,
         pointRadius: activeTimeline.map(d => {
           if (isZoomedIn) return 5;
           return d.event ? 5 : 0;
         }),
         pointBackgroundColor: activeTimeline.map(d => {
-          if (d.m === "2017-06") return "#ef4444";
-          if (d.m === "2020-05") return "#22c55e";
-          return d.event ? "#ffc72c" : "#0284c7";
+          if (d.m === "2017-06") return "#dc2626";
+          if (d.m === "2020-05") return "#16a34a";
+          return d.event ? "#d97706" : "#0284c7";
         }),
-        pointBorderColor: "#08090d",
+        pointBorderColor: "#ffffff",
         pointBorderWidth: 2,
         pointHoverRadius: 9,
         tension: 0.25,
@@ -612,11 +612,11 @@ document.addEventListener("DOMContentLoaded", () => {
         scales: {
           x: {
             grid: {
-              color: "rgba(255, 255, 255, 0.05)",
+              color: "rgba(0, 0, 0, 0.05)",
               drawBorder: false,
             },
             ticks: {
-              color: "#9ca3af",
+              color: "#71717a",
               font: { family: "'JetBrains Mono', monospace", size: 10 },
               maxRotation: 0,
               autoSkip: false,
@@ -660,10 +660,10 @@ document.addEventListener("DOMContentLoaded", () => {
             min: 0,
             max: 105,
             grid: {
-              color: "rgba(255, 255, 255, 0.06)",
+              color: "rgba(0, 0, 0, 0.06)",
             },
             ticks: {
-              color: "#9ca3af",
+              color: "#71717a",
               font: { family: "'JetBrains Mono', monospace", size: 10 },
               stepSize: 20,
               callback: (v) => (v <= 100 ? v + "%" : ""),
@@ -671,7 +671,7 @@ document.addEventListener("DOMContentLoaded", () => {
             title: {
               display: true,
               text: "Rating / Sentiment Score (0–100)",
-              color: "#71717a",
+              color: "#52525b",
               font: { family: "Montserrat, sans-serif", size: 11, weight: "bold" },
             },
           },
@@ -722,10 +722,10 @@ document.addEventListener("DOMContentLoaded", () => {
         phTag.textContent = item.event_tag;
         phTag.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
           item.event_impact === "negative"
-            ? "bg-red-500/20 text-red-400 border border-red-500/30"
+            ? "bg-red-100 text-red-800 border border-red-300"
             : item.event_impact === "legendary"
-            ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
-            : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+            ? "bg-purple-100 text-purple-800 border border-purple-300"
+            : "bg-emerald-100 text-emerald-800 border border-emerald-300"
         }`;
         phTag.classList.remove("hidden");
       }
@@ -734,7 +734,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (phDesc) phDesc.textContent = `Continuous multiplayer operations in ${monthName}. ${item.p_cnt.toLocaleString()} verified Steam reviews.`;
       if (phTag) {
         phTag.textContent = "Live Season";
-        phTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#141620] text-zinc-400 border border-zinc-700";
+        phTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-600 border border-stone-300";
         phTag.classList.remove("hidden");
       }
     }
@@ -747,24 +747,24 @@ document.addEventListener("DOMContentLoaded", () => {
       if (phPlayerRoll) phPlayerRoll.textContent = item.p_roll !== null ? `${item.p_roll.toFixed(1)}% 3-Mo` : "--";
 
       let badgeText = "Overwhelmingly Pos";
-      let badgeStyle = "bg-emerald-500/15 text-emerald-400 border-emerald-500/30";
-      let barColor = "bg-emerald-400";
+      let badgeStyle = "bg-emerald-100 text-emerald-800 border-emerald-300";
+      let barColor = "bg-emerald-600";
       if (pScore < 30) {
         badgeText = "Review Bomb";
-        badgeStyle = "bg-red-500/20 text-red-400 border-red-500/30 animate-pulse";
-        barColor = "bg-red-500";
+        badgeStyle = "bg-red-100 text-red-800 border-red-300 animate-pulse";
+        barColor = "bg-red-600";
       } else if (pScore < 60) {
         badgeText = "Mixed";
-        badgeStyle = "bg-amber-500/15 text-amber-400 border-amber-500/30";
-        barColor = "bg-amber-400";
+        badgeStyle = "bg-amber-100 text-amber-800 border-amber-300";
+        barColor = "bg-amber-500";
       } else if (pScore < 75) {
         badgeText = "Mostly Pos";
-        badgeStyle = "bg-blue-500/15 text-blue-400 border-blue-500/30";
-        barColor = "bg-blue-400";
+        badgeStyle = "bg-sky-100 text-sky-800 border-sky-300";
+        barColor = "bg-sky-600";
       } else if (pScore < 90) {
         badgeText = "Very Pos";
-        badgeStyle = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
-        barColor = "bg-emerald-400";
+        badgeStyle = "bg-emerald-100 text-emerald-800 border-emerald-300";
+        barColor = "bg-emerald-600";
       }
 
       if (phPlayerBadge) {
@@ -781,7 +781,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (phPlayerRoll) phPlayerRoll.textContent = "PS3/360/PS4";
       if (phPlayerBadge) {
         phPlayerBadge.textContent = "Pre-PC Launch";
-        phPlayerBadge.className = "px-1.5 py-0.5 rounded text-[8px] font-bold bg-[#141620] text-zinc-400 border border-zinc-700";
+        phPlayerBadge.className = "px-1.5 py-0.5 rounded text-[8px] font-bold bg-stone-100 text-stone-600 border border-stone-300";
       }
       if (phPlayerBar) {
         phPlayerBar.style.width = "0%";
@@ -801,20 +801,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const gap = cScore - item.p_pct;
         if (gap > 15) {
           phCriticGap.textContent = `+${gap.toFixed(1)}% (Critics Higher)`;
-          phCriticGap.className = "font-bold text-red-400";
+          phCriticGap.className = "font-bold text-red-600";
         } else if (gap > 5) {
           phCriticGap.textContent = `+${gap.toFixed(1)}% (Mild Gap)`;
-          phCriticGap.className = "font-bold text-amber-400";
+          phCriticGap.className = "font-bold text-amber-700";
         } else if (Math.abs(gap) <= 5) {
           phCriticGap.textContent = `Aligned (±${Math.abs(gap).toFixed(1)}%)`;
-          phCriticGap.className = "font-bold text-emerald-400";
+          phCriticGap.className = "font-bold text-emerald-700";
         } else {
           phCriticGap.textContent = `Players +${Math.abs(gap).toFixed(1)}%`;
-          phCriticGap.className = "font-bold text-emerald-400";
+          phCriticGap.className = "font-bold text-emerald-700";
         }
       } else {
         phCriticGap.textContent = "Console Benchmark";
-        phCriticGap.className = "font-bold text-zinc-400";
+        phCriticGap.className = "font-bold text-stone-500";
       }
     }
 
@@ -876,10 +876,10 @@ document.addEventListener("DOMContentLoaded", () => {
         inspectorTag.textContent = item.event_tag;
         inspectorTag.className = `px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider ${
           item.event_impact === "negative"
-            ? "bg-red-500/20 text-red-400 border border-red-500/30"
+            ? "bg-red-100 text-red-800 border border-red-300"
             : item.event_impact === "legendary"
-            ? "bg-purple-500/20 text-purple-400 border border-purple-500/30"
-            : "bg-emerald-500/20 text-emerald-400 border border-emerald-500/30"
+            ? "bg-purple-100 text-purple-800 border border-purple-300"
+            : "bg-emerald-100 text-emerald-800 border border-emerald-300"
         }`;
         inspectorTag.classList.remove("hidden");
       }
@@ -888,7 +888,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (inspectorDesc) inspectorDesc.textContent = `Continuous gameplay & multiplayer operations in ${monthName}. ${item.p_cnt.toLocaleString()} verified Steam reviews recorded.`;
       if (inspectorTag) {
         inspectorTag.textContent = "Live Season";
-        inspectorTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#141620] text-zinc-400 border border-zinc-700";
+        inspectorTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-stone-100 text-stone-600 border border-stone-300";
         inspectorTag.classList.remove("hidden");
       }
     }
@@ -901,24 +901,24 @@ document.addEventListener("DOMContentLoaded", () => {
       if (valPlayerRolling) valPlayerRolling.textContent = item.p_roll !== null ? `${item.p_roll.toFixed(1)}% 3-Mo Avg` : "--";
 
       let badgeText = "Overwhelmingly Pos";
-      let badgeStyle = "bg-emerald-500/15 text-emerald-400 border border-emerald-500/30";
-      let barColor = "bg-emerald-400";
+      let badgeStyle = "bg-emerald-100 text-emerald-800 border border-emerald-300";
+      let barColor = "bg-emerald-600";
       if (pScore < 30) {
         badgeText = "Review Bomb";
-        badgeStyle = "bg-red-500/20 text-red-400 border border-red-500/30 animate-pulse";
-        barColor = "bg-red-500";
+        badgeStyle = "bg-red-100 text-red-800 border border-red-300 animate-pulse";
+        barColor = "bg-red-600";
       } else if (pScore < 60) {
         badgeText = "Mixed / Contentious";
-        badgeStyle = "bg-amber-500/15 text-amber-400 border border-amber-500/30";
-        barColor = "bg-amber-400";
+        badgeStyle = "bg-amber-100 text-amber-800 border border-amber-300";
+        barColor = "bg-amber-500";
       } else if (pScore < 75) {
         badgeText = "Mostly Positive";
-        badgeStyle = "bg-blue-500/15 text-blue-400 border border-blue-500/30";
-        barColor = "bg-blue-400";
+        badgeStyle = "bg-sky-100 text-sky-800 border border-sky-300";
+        barColor = "bg-sky-600";
       } else if (pScore < 90) {
         badgeText = "Very Positive";
-        badgeStyle = "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
-        barColor = "bg-emerald-400";
+        badgeStyle = "bg-emerald-100 text-emerald-800 border border-emerald-300";
+        barColor = "bg-emerald-600";
       }
 
       if (valPlayerBadge) {
@@ -935,7 +935,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (valPlayerRolling) valPlayerRolling.textContent = "PS3 / Xbox 360 / PS4";
       if (valPlayerBadge) {
         valPlayerBadge.textContent = "Pre-PC Launch";
-        valPlayerBadge.className = "px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#141620] text-zinc-400 border border-zinc-700";
+        valPlayerBadge.className = "px-1.5 py-0.5 rounded text-[9px] font-bold bg-stone-100 text-stone-600 border border-stone-300";
       }
       if (valPlayerBar) {
         valPlayerBar.style.width = "0%";
@@ -955,20 +955,20 @@ document.addEventListener("DOMContentLoaded", () => {
         const gap = cScore - item.p_pct;
         if (gap > 15) {
           valCriticGap.textContent = `Critics +${gap.toFixed(1)}% (Divergence Spike)`;
-          valCriticGap.className = "font-bold text-red-400";
+          valCriticGap.className = "font-bold text-red-600";
         } else if (gap > 5) {
           valCriticGap.textContent = `Critics +${gap.toFixed(1)}% (Mild Gap)`;
-          valCriticGap.className = "font-bold text-amber-400";
+          valCriticGap.className = "font-bold text-amber-700";
         } else if (Math.abs(gap) <= 5) {
           valCriticGap.textContent = `High Alignment (±${Math.abs(gap).toFixed(1)}%)`;
-          valCriticGap.className = "font-bold text-emerald-400";
+          valCriticGap.className = "font-bold text-emerald-700";
         } else {
           valCriticGap.textContent = `Players +${Math.abs(gap).toFixed(1)}% Higher`;
-          valCriticGap.className = "font-bold text-emerald-400";
+          valCriticGap.className = "font-bold text-emerald-700";
         }
       } else {
         valCriticGap.textContent = "Critical Benchmark Era";
-        valCriticGap.className = "font-bold text-zinc-400";
+        valCriticGap.className = "font-bold text-stone-500";
       }
     }
 
@@ -1086,9 +1086,9 @@ document.addEventListener("DOMContentLoaded", () => {
             pointRadius: 3.5,
             pointHoverRadius: 6.5,
             backgroundColor: pointsData.map(d => d.color),
-            borderColor: "rgba(255, 255, 255, 0.35)",
-            borderWidth: 0.8,
-            hoverBorderColor: "#ffffff",
+            borderColor: "rgba(255, 255, 255, 0.9)",
+            borderWidth: 1,
+            hoverBorderColor: "#d97706",
             hoverBorderWidth: 2,
             order: 2,
           },
@@ -1096,7 +1096,7 @@ document.addEventListener("DOMContentLoaded", () => {
             type: "line",
             label: "Paradox Trajectory",
             data: trendData,
-            borderColor: "rgba(255, 199, 44, 0.95)",
+            borderColor: "#d97706",
             borderWidth: 2.5,
             borderDash: [5, 4],
             tension: 0.35,
@@ -1114,10 +1114,10 @@ document.addEventListener("DOMContentLoaded", () => {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(16, 18, 25, 0.96)",
+            backgroundColor: "rgba(24, 24, 27, 0.95)",
             titleColor: "#ffc72c",
-            bodyColor: "#d4d4d8",
-            borderColor: "rgba(255, 199, 44, 0.4)",
+            bodyColor: "#f4f4f5",
+            borderColor: "rgba(217, 119, 6, 0.4)",
             borderWidth: 1,
             padding: 12,
             boxPadding: 6,
@@ -1164,12 +1164,12 @@ document.addEventListener("DOMContentLoaded", () => {
             title: {
               display: true,
               text: "Playtime at Review (Hours, Logarithmic Scale)",
-              color: "#71717a",
-              font: { family: "'JetBrains Mono', monospace", size: 10 }
+              color: "#52525b",
+              font: { family: "'JetBrains Mono', monospace", size: 10, weight: "bold" }
             },
-            grid: { color: "rgba(255, 255, 255, 0.05)", drawBorder: false },
+            grid: { color: "rgba(0, 0, 0, 0.05)", drawBorder: false },
             ticks: {
-              color: "#9ca3af",
+              color: "#71717a",
               font: { family: "'JetBrains Mono', monospace", size: 10 },
               callback: function(val) {
                 const standardTicks = [0.5, 1, 5, 20, 50, 100, 300, 1000, 3000];
@@ -1186,12 +1186,12 @@ document.addEventListener("DOMContentLoaded", () => {
             title: {
               display: true,
               text: "Approval %",
-              color: "#71717a",
-              font: { family: "'JetBrains Mono', monospace", size: 10 }
+              color: "#52525b",
+              font: { family: "'JetBrains Mono', monospace", size: 10, weight: "bold" }
             },
-            grid: { color: "rgba(255, 255, 255, 0.05)", drawBorder: false },
+            grid: { color: "rgba(0, 0, 0, 0.05)", drawBorder: false },
             ticks: {
-              color: "#9ca3af",
+              color: "#71717a",
               font: { family: "'JetBrains Mono', monospace", size: 10 },
               stepSize: 10,
               callback: (val) => `${val}%`
@@ -1224,7 +1224,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (track) {
       track.innerHTML = milestones.map((m, idx) => {
         return `
-          <button data-idx="${idx}" class="milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-[#10121a] text-zinc-400 border-zinc-800 hover:text-amber-300 hover:border-amber-400/40">
+          <button data-idx="${idx}" class="milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-stone-100 text-stone-600 border-stone-200 hover:text-amber-900 hover:border-amber-400">
             ${m.date}
           </button>
         `;
@@ -1244,63 +1244,63 @@ document.addEventListener("DOMContentLoaded", () => {
       const isLegend = m.impact === "legendary";
 
       const tagClass = isBomb
-        ? "bg-red-500/10 text-red-400 border-red-500/30"
+        ? "bg-red-50 text-red-700 border-red-200"
         : isLegend
-        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-        : "bg-amber-500/10 text-amber-400 border-amber-500/30";
+        ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+        : "bg-amber-50 text-amber-800 border-amber-200";
 
       const impactBadge = isBomb
-        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-red-950/90 text-red-300 border border-red-500/40 flex items-center gap-1 font-bold">★ COMMUNITY REVOLT</span>`
+        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-red-100 text-red-800 border border-red-300 flex items-center gap-1 font-bold">★ COMMUNITY REVOLT</span>`
         : isLegend
-        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 font-bold">⭐ LANDMARK LAUNCH</span>`
-        : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-amber-950/90 text-amber-300 border border-amber-500/40 flex items-center gap-1 font-bold">🚀 MAJOR EXPANSION</span>`;
+        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 border border-emerald-300 flex items-center gap-1 font-bold">⭐ LANDMARK LAUNCH</span>`
+        : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300 flex items-center gap-1 font-bold">🚀 MAJOR EXPANSION</span>`;
 
       return `
-        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-zinc-800 p-5 flex flex-col justify-between cursor-pointer select-none shadow-xl" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
+        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-stone-200 p-5 flex flex-col justify-between cursor-pointer select-none bg-white shadow-md" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
           
           <!-- Card Header -->
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="font-mono font-bold text-xs text-amber-300 bg-amber-950/50 px-2 py-0.5 rounded border border-amber-500/40">${m.date}</span>
+                <span class="font-mono font-bold text-xs text-amber-900 bg-amber-100 px-2 py-0.5 rounded border border-amber-300">${m.date}</span>
                 <span class="text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-full border ${tagClass}">${m.tag}</span>
               </div>
               ${impactBadge}
             </div>
 
-            <h4 class="gta-heading font-bold text-lg sm:text-xl text-white leading-snug line-clamp-2">
+            <h4 class="gta-heading font-bold text-lg sm:text-xl text-stone-950 leading-snug line-clamp-2">
               ${m.title}
             </h4>
 
-            <p class="text-xs text-zinc-300 leading-relaxed line-clamp-3 sm:line-clamp-4 font-sans">
+            <p class="text-xs text-stone-600 leading-relaxed line-clamp-3 sm:line-clamp-4 font-sans">
               ${m.desc}
             </p>
           </div>
 
           <!-- Card Metrics & Action -->
-          <div class="space-y-3 pt-4 border-t border-zinc-800/80 mt-4">
+          <div class="space-y-3 pt-4 border-t border-stone-200 mt-4">
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="hud-card bg-[#0a0c10]/90 rounded-xl p-2 border border-zinc-800/80">
-                <div class="text-[9px] font-mono text-zinc-400 uppercase font-bold">Critics</div>
-                <div class="font-mono font-bold text-amber-400 text-xs sm:text-sm mt-0.5">
+              <div class="hud-card bg-stone-50 rounded-xl p-2 border border-stone-200">
+                <div class="text-[9px] font-mono text-stone-500 uppercase font-bold">Critics</div>
+                <div class="font-mono font-bold text-amber-800 text-xs sm:text-sm mt-0.5">
                   ${m.critic_avg ? m.critic_avg + "/100" : (m.critic_cum ? "~" + m.critic_cum : "Pre-PC")}
                 </div>
               </div>
-              <div class="hud-card bg-[#0a0c10]/90 rounded-xl p-2 border border-zinc-800/80">
-                <div class="text-[9px] font-mono text-zinc-400 uppercase font-bold">Player %</div>
-                <div class="font-mono font-bold ${isBomb ? 'text-red-400 glow-red' : 'text-amber-400 glow-gold'} text-xs sm:text-sm mt-0.5">
+              <div class="hud-card bg-stone-50 rounded-xl p-2 border border-stone-200">
+                <div class="text-[9px] font-mono text-stone-500 uppercase font-bold">Player %</div>
+                <div class="font-mono font-bold ${isBomb ? 'text-red-700 glow-red' : 'text-amber-800 glow-gold'} text-xs sm:text-sm mt-0.5">
                   ${m.player_pct ? m.player_pct + "%" : "Pre-PC"}
                 </div>
               </div>
-              <div class="hud-card bg-[#0a0c10]/90 rounded-xl p-2 border border-zinc-800/80">
-                <div class="text-[9px] font-mono text-zinc-400 uppercase font-bold">Volume</div>
-                <div class="font-mono font-bold text-zinc-200 text-xs sm:text-sm mt-0.5">
+              <div class="hud-card bg-stone-50 rounded-xl p-2 border border-stone-200">
+                <div class="text-[9px] font-mono text-stone-500 uppercase font-bold">Volume</div>
+                <div class="font-mono font-bold text-stone-900 text-xs sm:text-sm mt-0.5">
                   ${m.player_vol ? (m.player_vol > 9999 ? (m.player_vol/1000).toFixed(0) + 'k' : m.player_vol.toLocaleString()) : "-"}
                 </div>
               </div>
             </div>
 
-            <button onclick="event.stopPropagation(); jumpToMilestone('${m.date}')" class="zoom-btn w-full py-2 px-3 rounded-xl bg-[#141620] hover:bg-amber-400 hover:text-black border border-amber-500/30 hover:border-amber-400 text-amber-300 transition-all text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-sm">
+            <button onclick="event.stopPropagation(); jumpToMilestone('${m.date}')" class="zoom-btn w-full py-2 px-3 rounded-xl bg-stone-100 hover:bg-amber-400 hover:text-stone-950 border border-stone-300 hover:border-amber-500 text-amber-900 transition-all text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-sm">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
               <span>ZOOM TIMELINE TO ${m.date}</span>
             </button>
@@ -1332,10 +1332,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       pips.forEach((pip, pIdx) => {
         if (pIdx === idx) {
-          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all duration-200 border bg-amber-400/20 text-amber-300 border-amber-400 shadow-sm shadow-amber-400/25 scale-105";
+          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all duration-200 border bg-amber-100 text-amber-900 border-amber-500 shadow-sm scale-105";
           pip.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
         } else {
-          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-[#10121a] text-zinc-400 border-zinc-800 hover:text-amber-300 hover:border-amber-400/40";
+          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-stone-100 text-stone-600 border-stone-200 hover:text-amber-900 hover:border-amber-400";
         }
       });
     }
@@ -1367,8 +1367,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const scale = 0.90 + 0.13 * focus;
         // Blur: 2.2px (away) to 0.0px (center)
         const blurPx = (1 - focus) * 2.2;
-        // Opacity: 0.45 (away) to 1.0 (center)
-        const opacity = 0.45 + 0.55 * focus;
+        // Opacity: 0.50 (away) to 1.0 (center)
+        const opacity = 0.50 + 0.50 * focus;
 
         card.style.transform = `scale(${scale.toFixed(3)})`;
         card.style.opacity = opacity.toFixed(3);
@@ -1381,18 +1381,18 @@ document.addEventListener("DOMContentLoaded", () => {
         if (focus > 0.65) {
           card.style.zIndex = "10";
           if (isBomb) {
-            card.style.borderColor = `rgba(239, 68, 68, ${focus.toFixed(2)})`;
-            card.style.boxShadow = `0 16px 32px -6px rgba(239, 68, 68, ${(focus * 0.35).toFixed(2)})`;
+            card.style.borderColor = `rgba(220, 38, 38, ${focus.toFixed(2)})`;
+            card.style.boxShadow = `0 12px 28px -4px rgba(220, 38, 38, ${(focus * 0.25).toFixed(2)})`;
           } else if (isLegend) {
-            card.style.borderColor = `rgba(34, 197, 94, ${focus.toFixed(2)})`;
-            card.style.boxShadow = `0 16px 32px -6px rgba(34, 197, 94, ${(focus * 0.30).toFixed(2)})`;
+            card.style.borderColor = `rgba(22, 163, 74, ${focus.toFixed(2)})`;
+            card.style.boxShadow = `0 12px 28px -4px rgba(22, 163, 74, ${(focus * 0.25).toFixed(2)})`;
           } else {
-            card.style.borderColor = `rgba(255, 199, 44, ${focus.toFixed(2)})`;
-            card.style.boxShadow = `0 16px 32px -6px rgba(255, 199, 44, ${(focus * 0.28).toFixed(2)})`;
+            card.style.borderColor = `rgba(217, 119, 6, ${focus.toFixed(2)})`;
+            card.style.boxShadow = `0 12px 28px -4px rgba(217, 119, 6, ${(focus * 0.22).toFixed(2)})`;
           }
         } else {
           card.style.zIndex = "1";
-          card.style.borderColor = "rgba(255, 255, 255, 0.08)";
+          card.style.borderColor = "rgba(0, 0, 0, 0.08)";
           card.style.boxShadow = "none";
         }
       });
