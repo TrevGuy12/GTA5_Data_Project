@@ -547,7 +547,7 @@ document.addEventListener("DOMContentLoaded", () => {
           return d.event ? 5 : 0;
         }),
         pointBackgroundColor: activeTimeline.map(d => {
-          if (d.m === "2017-06") return "#dc2626";
+          if (d.m === "2017-06") return isDark ? "#ff4d4d" : "#dc2626";
           if (d.m === "2020-05") return "#16a34a";
           return d.event ? (isDark ? "#ffc72c" : "#d97706") : (isDark ? "#38bdf8" : "#0284c7");
         }),
