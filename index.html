@@ -52,6 +52,33 @@
     .glow-gold { text-shadow: 0 0 16px rgba(245, 158, 11, 0.4); }
     .card-border { border: 1px solid rgba(255, 255, 255, 0.08); }
     .card-border-glow:hover { border-color: rgba(56, 189, 248, 0.3); }
+
+    /* Custom Pull Scroll Wheel styling */
+    #milestone-wheel-range::-webkit-slider-thumb {
+      appearance: none;
+      width: 42px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.8), 0 2px 6px rgba(0,0,0,0.6);
+      cursor: grab;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+    #milestone-wheel-range:active::-webkit-slider-thumb {
+      cursor: grabbing;
+      transform: scale(1.18);
+      box-shadow: 0 0 24px rgba(34, 211, 238, 1);
+    }
+    #milestone-wheel-range::-moz-range-thumb {
+      width: 42px;
+      height: 22px;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #22d3ee 0%, #0284c7 100%);
+      border: 2px solid #ffffff;
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.8);
+      cursor: grab;
+    }
   </style>
 </head>
 <body class="bg-obsidian text-slate-100 min-h-screen flex flex-col font-sans antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
@@ -654,6 +681,44 @@
 
         <div id="milestone-slider" class="flex items-stretch gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-8 sm:px-20 scrollbar-none" style="scrollbar-width: none; -ms-overflow-style: none;">
           <!-- Populated dynamically by app.js -->
+        </div>
+      </div>
+
+      <!-- Interactive Pull Scroll Wheel / Jog Bar -->
+      <div id="milestone-wheel-container" class="bg-slate-950/80 rounded-2xl border border-slate-800/80 p-3 sm:p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs font-mono">
+          <div class="flex items-center gap-2 text-slate-300">
+            <svg class="w-4 h-4 text-cyan-400 animate-pulse" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4"/></svg>
+            <span class="font-bold text-white">Timeline Pull Wheel</span>
+            <span class="text-[10px] text-slate-500 hidden sm:inline">• Pull slider thumb or roll mouse wheel over cards</span>
+          </div>
+          <div class="flex items-center gap-2 text-xs font-mono">
+            <span class="text-slate-500 text-[10px]">2013</span>
+            <span id="wheel-active-year" class="px-2 py-0.5 rounded bg-cyan-500/10 text-cyan-300 border border-cyan-500/30 font-bold text-xs">2017-06</span>
+            <span class="text-slate-500 text-[10px]">2023</span>
+          </div>
+        </div>
+
+        <!-- The Pull Scroll Wheel Component -->
+        <div class="relative flex items-center group py-1">
+          <!-- Physical Ruler Graduation Marks -->
+          <div class="absolute inset-x-0 h-6 flex items-center justify-between px-3 pointer-events-none opacity-35 group-hover:opacity-75 transition-opacity select-none">
+            <div class="w-full flex justify-between items-center text-[9px] font-mono text-slate-500">
+              <span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span><span>:</span><span>:</span><span>|</span>
+            </div>
+          </div>
+
+          <!-- Interactive Range Slider -->
+          <input 
+            type="range" 
+            id="milestone-wheel-range" 
+            min="0" 
+            max="1000" 
+            value="375" 
+            class="w-full h-3.5 bg-slate-900 rounded-lg appearance-none cursor-ew-resize accent-cyan-400 focus:outline-none border border-slate-800 z-10 transition-colors"
+            style="background: linear-gradient(90deg, rgba(34,211,238,0.2) 0%, rgba(34,211,238,0.05) 100%);"
+            aria-label="Timeline pull scroll wheel"
+          />
         </div>
       </div>
 

@@ -1197,7 +1197,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
 
-  // Initialize Slidable Milestone Chronicle Timeline Carousel
+  // Initialize Slidable Milestone Chronicle Timeline Carousel with Pull Scroll Wheel
   function initMilestoneCarousel() {
     const slider = document.getElementById("milestone-slider");
     const track = document.getElementById("milestone-track");
@@ -1205,6 +1205,9 @@ document.addEventListener("DOMContentLoaded", () => {
     const nextBtn = document.getElementById("milestone-next-btn");
     const currentPill = document.getElementById("milestone-current-pill");
     const counterBadge = document.getElementById("milestone-counter-badge");
+    const wheelRange = document.getElementById("milestone-wheel-range");
+    const wheelContainer = document.getElementById("milestone-wheel-container");
+    const wheelActiveYear = document.getElementById("wheel-active-year");
 
     if (!slider || !data.milestones || !data.milestones.length) return;
 
@@ -1247,7 +1250,7 @@ document.addEventListener("DOMContentLoaded", () => {
         : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-950/80 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">🚀 Major Expansion</span>`;
 
       return `
-        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] bg-slate-900/90 rounded-2xl border p-5 flex flex-col justify-between cursor-pointer transition-all duration-300 ease-out select-none shadow-lg">
+        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] bg-slate-900/90 rounded-2xl border border-slate-800 p-5 flex flex-col justify-between cursor-pointer select-none shadow-lg" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
           
           <!-- Card Header -->
           <div class="space-y-3">
@@ -1305,51 +1308,100 @@ document.addEventListener("DOMContentLoaded", () => {
     const pips = track ? track.querySelectorAll(".milestone-pip") : [];
     let activeIndex = 0;
     let isProgrammaticScroll = false;
+    let isWheelDragging = false;
+    let wheelSnapTimeout = null;
 
-    // Function to update visual states of cards (active pop-out vs blurred surrounding)
-    function updateCardStates(centerIdx) {
-      activeIndex = Math.max(0, Math.min(milestones.length - 1, centerIdx));
+    // Helper: Update Active Pill, Track Pips, and Buttons
+    function updateActivePillAndPips(idx) {
+      if (prevBtn) prevBtn.disabled = idx <= 0;
+      if (nextBtn) nextBtn.disabled = idx >= milestones.length - 1;
 
-      // Update Prev / Next buttons
-      if (prevBtn) prevBtn.disabled = activeIndex <= 0;
-      if (nextBtn) nextBtn.disabled = activeIndex >= milestones.length - 1;
-
-      // Update Counter Pill
-      if (currentPill) {
-        const curM = milestones[activeIndex];
-        currentPill.textContent = `${activeIndex + 1} of ${milestones.length} • ${curM.date}`;
+      const curM = milestones[idx];
+      if (currentPill && curM) {
+        currentPill.textContent = `Event ${idx + 1} of ${milestones.length} • ${curM.date}`;
+      }
+      if (wheelActiveYear && curM) {
+        wheelActiveYear.textContent = curM.date;
       }
 
-      // Update Pips
-      pips.forEach((pip, idx) => {
-        if (idx === activeIndex) {
+      pips.forEach((pip, pIdx) => {
+        if (pIdx === idx) {
           pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all duration-200 border bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-sm shadow-cyan-500/20 scale-105";
           pip.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
         } else {
           pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-cyan-300 hover:border-cyan-500/40";
         }
       });
+    }
 
-      // Update Cards: Pop out active card, softly blur cards not viewed
+    // Dynamic, continuous 60fps card visuals (smooth scaling, fading, and subtle blur)
+    function updateContinuousCardVisuals() {
+      const sliderWidth = slider.clientWidth;
+      const sliderCenter = slider.scrollLeft + (sliderWidth / 2);
+      let closestIdx = 0;
+      let minDiff = Infinity;
+
       cards.forEach((card, idx) => {
+        const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
+        const diff = Math.abs(cardCenter - sliderCenter);
+
+        if (diff < minDiff) {
+          minDiff = diff;
+          closestIdx = idx;
+        }
+
+        // Distance normalized by card width
+        const maxDist = card.offsetWidth * 0.95;
+        const normDist = Math.min(1.0, diff / maxDist);
+
+        // Smooth cosine bell-curve: 1.0 at dead-center, dropping to 0.0 off-center
+        const focus = 0.5 * (1 + Math.cos(normDist * Math.PI));
+
+        // Scale: 0.90 (away) to 1.03 (center)
+        const scale = 0.90 + 0.13 * focus;
+        // Blur: 2.2px (away) to 0.0px (center)
+        const blurPx = (1 - focus) * 2.2;
+        // Opacity: 0.45 (away) to 1.0 (center)
+        const opacity = 0.45 + 0.55 * focus;
+
+        card.style.transform = `scale(${scale.toFixed(3)})`;
+        card.style.opacity = opacity.toFixed(3);
+        card.style.filter = blurPx > 0.08 ? `blur(${blurPx.toFixed(2)}px)` : "none";
+
         const m = milestones[idx];
         const isBomb = m.impact === "negative";
         const isLegend = m.impact === "legendary";
 
-        if (idx === activeIndex) {
-          // Active Center Card: Pop out, full scale, crisp with no blur, glowing colored border
-          const activeBorder = isBomb
-            ? "border-red-500/90 shadow-2xl shadow-red-500/20 ring-1 ring-red-500/40"
-            : isLegend
-            ? "border-purple-500/90 shadow-2xl shadow-purple-500/20 ring-1 ring-purple-500/40"
-            : "border-cyan-500/90 shadow-2xl shadow-cyan-500/20 ring-1 ring-cyan-500/40";
-
-          card.className = `milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] bg-slate-900 rounded-2xl border ${activeBorder} p-5 flex flex-col justify-between cursor-pointer transition-all duration-300 ease-out select-none scale-100 opacity-100 filter-none z-10`;
+        if (focus > 0.65) {
+          card.style.zIndex = "10";
+          if (isBomb) {
+            card.style.borderColor = `rgba(239, 68, 68, ${focus.toFixed(2)})`;
+            card.style.boxShadow = `0 16px 32px -6px rgba(239, 68, 68, ${(focus * 0.28).toFixed(2)})`;
+          } else if (isLegend) {
+            card.style.borderColor = `rgba(168, 85, 247, ${focus.toFixed(2)})`;
+            card.style.boxShadow = `0 16px 32px -6px rgba(168, 85, 247, ${(focus * 0.28).toFixed(2)})`;
+          } else {
+            card.style.borderColor = `rgba(34, 211, 238, ${focus.toFixed(2)})`;
+            card.style.boxShadow = `0 16px 32px -6px rgba(34, 211, 238, ${(focus * 0.28).toFixed(2)})`;
+          }
         } else {
-          // Surrounding Cards: slightly scaled down, softly blurred, lower opacity
-          card.className = "milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] bg-slate-900/80 rounded-2xl border border-slate-800/80 p-5 flex flex-col justify-between cursor-pointer transition-all duration-300 ease-out select-none scale-[0.93] opacity-55 filter blur-[1.5px] hover:blur-none hover:opacity-85 hover:scale-[0.96] z-0";
+          card.style.zIndex = "1";
+          card.style.borderColor = "rgba(51, 65, 85, 0.5)";
+          card.style.boxShadow = "none";
         }
       });
+
+      if (closestIdx !== activeIndex) {
+        activeIndex = closestIdx;
+        updateActivePillAndPips(closestIdx);
+      }
+
+      // Sync wheel range slider with current scroll position
+      const maxScroll = slider.scrollWidth - slider.clientWidth;
+      if (wheelRange && !isWheelDragging && maxScroll > 0) {
+        const ratio = Math.max(0, Math.min(1, slider.scrollLeft / maxScroll));
+        wheelRange.value = Math.round(ratio * 1000);
+      }
     }
 
     // Smooth scroll to a specific milestone card
@@ -1367,37 +1419,63 @@ document.addEventListener("DOMContentLoaded", () => {
         behavior: smooth ? "smooth" : "auto"
       });
 
-      updateCardStates(idx);
+      updateContinuousCardVisuals();
       setTimeout(() => { isProgrammaticScroll = false; }, smooth ? 500 : 50);
     }
 
-    // Scroll listener with RAF throttling to detect center card on manual swipe/drag
+    // Scroll listener with RAF throttling for natural swipes/drags
     let scrollRaf = null;
     slider.addEventListener("scroll", () => {
-      if (isProgrammaticScroll) return;
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
-
       scrollRaf = requestAnimationFrame(() => {
-        const sliderCenter = slider.scrollLeft + (slider.offsetWidth / 2);
-        let closestIdx = 0;
-        let minDiff = Infinity;
-
-        cards.forEach((card, idx) => {
-          const cardCenter = card.offsetLeft + (card.offsetWidth / 2);
-          const diff = Math.abs(cardCenter - sliderCenter);
-          if (diff < minDiff) {
-            minDiff = diff;
-            closestIdx = idx;
-          }
-        });
-
-        if (closestIdx !== activeIndex) {
-          updateCardStates(closestIdx);
-        }
+        updateContinuousCardVisuals();
       });
-    });
+    }, { passive: true });
 
-    // Card click: brings card to center
+    // 3. Mouse Wheel Handling (Translate vertical scroll wheel into smooth horizontal timeline scroll)
+    function handleWheelScroll(e) {
+      if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+        e.preventDefault();
+        slider.style.scrollSnapType = "none"; // Temporarily disable snapping while scrolling with wheel
+        slider.style.scrollBehavior = "auto";
+        slider.scrollLeft += e.deltaY * 1.5;
+        updateContinuousCardVisuals();
+
+        clearTimeout(wheelSnapTimeout);
+        wheelSnapTimeout = setTimeout(() => {
+          slider.style.scrollSnapType = "x mandatory";
+          slider.style.scrollBehavior = "smooth";
+          scrollToMilestone(activeIndex, true);
+        }, 200);
+      }
+    }
+
+    slider.addEventListener("wheel", handleWheelScroll, { passive: false });
+    if (wheelContainer) {
+      wheelContainer.addEventListener("wheel", handleWheelScroll, { passive: false });
+    }
+
+    // 4. Pull Scroll Wheel Drag Control (Two-Way Synced Range Slider)
+    if (wheelRange) {
+      wheelRange.addEventListener("input", (e) => {
+        isWheelDragging = true;
+        slider.style.scrollSnapType = "none";
+        slider.style.scrollBehavior = "auto";
+        const ratio = parseFloat(e.target.value) / 1000;
+        const maxScroll = slider.scrollWidth - slider.clientWidth;
+        slider.scrollLeft = ratio * maxScroll;
+        updateContinuousCardVisuals();
+      });
+
+      wheelRange.addEventListener("change", () => {
+        isWheelDragging = false;
+        slider.style.scrollSnapType = "x mandatory";
+        slider.style.scrollBehavior = "smooth";
+        scrollToMilestone(activeIndex, true);
+      });
+    }
+
+    // Card click: brings clicked card to center
     cards.forEach((card, idx) => {
       card.addEventListener("click", () => {
         if (idx !== activeIndex) {
