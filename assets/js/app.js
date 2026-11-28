@@ -1196,19 +1196,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Populate Top Outlets Table
-  const outletsContainer = document.getElementById("outlets-table");
-  if (outletsContainer && data.top_outlets) {
-    outletsContainer.innerHTML = data.top_outlets.map(o => {
-      return `
-        <tr class="border-b border-slate-800/60 hover:bg-slate-800/30 text-xs transition-colors">
-          <td class="py-2.5 font-medium text-slate-200">${o.outlet_name}</td>
-          <td class="py-2.5 text-center font-mono text-slate-400">${o.count}</td>
-          <td class="py-2.5 text-right font-mono font-bold text-amber-400">${o.avg_score}/100</td>
-        </tr>
-      `;
-    }).join("");
-  }
 
   // Populate Full Milestone Table
   const milestoneTable = document.getElementById("milestones-full-table");

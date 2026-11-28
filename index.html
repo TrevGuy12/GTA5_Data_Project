@@ -531,82 +531,76 @@
       </div>
 
     </div>
-    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-
-      <!-- Left: Playtime vs Satisfaction Paradox (Scatter Plot) -->
-      <div class="bg-surfaceCard rounded-2xl card-border p-5 space-y-4">
+    <!-- Playtime vs Satisfaction Paradox (Full-Width Scatter Plot) -->
+    <div class="bg-surfaceCard rounded-2xl card-border p-5 sm:p-6 space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <h3 class="text-base font-bold text-white flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <h3 class="text-base sm:text-lg font-bold text-white flex items-center gap-2">
               The Playtime vs. Sentiment Paradox
             </h3>
-            <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-blue-500/10 text-cyan-400 border border-cyan-500/20">
-              562k Steam Reviews • 845 Scatter Points
+            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 font-medium">
+              562k Verified Steam Reviews
+            </span>
+            <span class="text-[10px] font-mono px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 font-medium">
+              845 Historical Cohort Observations
             </span>
           </div>
-          <p class="text-xs text-slate-400 mt-1">
-            Satisfaction peaks at 91.6% during the campaign honeymoon, but steadily declines to 71.2% among 1,000+ hour veterans due to multiplayer inflation, modders, and grinding mechanics.
+          <p class="text-xs sm:text-sm text-slate-400 mt-1 max-w-4xl">
+            Player satisfaction peaks at 91.6% during the campaign honeymoon (2–20h), but steadily declines down to 71.2% among 1,000+ hour multiplayer veterans due to public lobby modders, weaponized griefing, and in-game economy inflation.
           </p>
-        </div>
-
-        <!-- Quick Lifecycle Stage Chips -->
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-[10px] font-mono">
-          <div class="bg-slate-900/80 rounded-lg p-2 border border-emerald-500/30">
-            <div class="text-emerald-400 font-bold text-sm">91.6%</div>
-            <div class="text-slate-400 text-[9px] mt-0.5">Campaign Peak (2–20h)</div>
-          </div>
-          <div class="bg-slate-900/80 rounded-lg p-2 border border-blue-500/30">
-            <div class="text-blue-400 font-bold text-sm">82.3%</div>
-            <div class="text-slate-400 text-[9px] mt-0.5">Early Online (50–150h)</div>
-          </div>
-          <div class="bg-slate-900/80 rounded-lg p-2 border border-red-500/30">
-            <div class="text-red-400 font-bold text-sm">71.2%</div>
-            <div class="text-slate-400 text-[9px] mt-0.5">Veteran Fatigue (1k+h)</div>
-          </div>
-          <div class="bg-slate-900/80 rounded-lg p-2 border border-amber-500/30">
-            <div class="text-amber-400 font-bold text-sm">59.2%</div>
-            <div class="text-slate-400 text-[9px] mt-0.5">Refund Zone (&lt;2h)</div>
-          </div>
-        </div>
-
-        <!-- Scatter Chart Container -->
-        <div class="relative w-full h-[280px] sm:h-[310px]">
-          <canvas id="playtimeScatterChart"></canvas>
-        </div>
-
-        <div class="flex items-center justify-between text-[11px] font-mono text-slate-500 border-t border-slate-800/80 pt-2.5">
-          <span class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-cyan-400 inline-block"></span> 845 Historical Cohort Points (2015–2026)</span>
-          <span class="text-cyan-400/80">Dashed Line: All-Time Paradox Trajectory</span>
         </div>
       </div>
 
-      <!-- Right: Top Professional Outlets -->
-      <div class="bg-surfaceCard rounded-2xl card-border p-5 space-y-4">
-        <div>
-          <h3 class="text-base font-bold text-white flex items-center gap-2">
-            Top Review Publications (OpenCritic)
-          </h3>
-          <p class="text-xs text-slate-400 mt-1">
-            Historical reviews normalized to a uniform 0–100 scale across all release generations.
-          </p>
+      <!-- Full-Width Lifecycle Stage Chips -->
+      <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 text-center text-[10px] font-mono">
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-amber-500/30 shadow-sm">
+          <div class="text-amber-400 font-bold text-base sm:text-lg">59.2%</div>
+          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Refund Zone</div>
+          <div class="text-slate-400 text-[10px] mt-0.5">&lt; 2h Playtime</div>
         </div>
-
-        <div class="overflow-x-auto">
-          <table class="w-full text-left">
-            <thead>
-              <tr class="border-b border-slate-800 text-[11px] font-mono text-slate-400 uppercase">
-                <th class="pb-2">Outlet</th>
-                <th class="pb-2 text-center">Reviews</th>
-                <th class="pb-2 text-right">Avg Score</th>
-              </tr>
-            </thead>
-            <tbody id="outlets-table">
-              <!-- Populated dynamically by app.js -->
-            </tbody>
-          </table>
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-emerald-500/30 shadow-sm">
+          <div class="text-emerald-400 font-bold text-base sm:text-lg">91.6%</div>
+          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Campaign Peak</div>
+          <div class="text-slate-400 text-[10px] mt-0.5">2–20h Playtime</div>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-cyan-500/30 shadow-sm">
+          <div class="text-cyan-400 font-bold text-base sm:text-lg">87.5%</div>
+          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Story Climax</div>
+          <div class="text-slate-400 text-[10px] mt-0.5">20–50h Playtime</div>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-blue-500/30 shadow-sm">
+          <div class="text-blue-400 font-bold text-base sm:text-lg">82.3%</div>
+          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Early Online</div>
+          <div class="text-slate-400 text-[10px] mt-0.5">50–150h Playtime</div>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-yellow-500/30 shadow-sm">
+          <div class="text-yellow-400 font-bold text-base sm:text-lg">78.0%</div>
+          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Business Meta</div>
+          <div class="text-slate-400 text-[10px] mt-0.5">150–500h Playtime</div>
+        </div>
+        <div class="bg-slate-900/80 rounded-xl p-3 border border-rose-500/30 shadow-sm">
+          <div class="text-rose-400 font-bold text-base sm:text-lg">71.2%</div>
+          <div class="text-slate-200 font-semibold text-[11px] mt-0.5">Veteran Fatigue</div>
+          <div class="text-slate-400 text-[10px] mt-0.5">500h+ Playtime</div>
         </div>
       </div>
 
+      <!-- Expanded Scatter Chart Container -->
+      <div class="relative w-full h-[340px] sm:h-[400px]">
+        <canvas id="playtimeScatterChart"></canvas>
+      </div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] font-mono text-slate-400 border-t border-slate-800/80 pt-3">
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block shadow-sm"></span>
+          <span>845 Historical Cohort Points (2015–2026 Steam Submissions)</span>
+        </div>
+        <div class="flex items-center gap-4">
+          <span class="text-cyan-400 font-medium">━━━ Dashed Line: All-Time Macro Paradox Trajectory</span>
+          <span class="text-slate-500 hidden md:inline">Hover points for cohort volume &amp; era context</span>
+        </div>
+      </div>
     </div>
 
     <!-- FULL MILESTONE CHRONICLE TABLE -->
