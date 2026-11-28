@@ -248,7 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (approval < 50) { vColor = "red"; vText = "Severe Review Bomb Anomaly"; }
       else if (approval < 70) { vColor = "amber"; vText = "Mixed / Contentious Sentiment"; }
       else if (approval < 80) { vColor = "blue"; vText = "Mostly Positive"; }
-      else if (approval < 90) { vColor = "cyan"; vText = "Very Positive"; }
+      else if (approval < 90) { vColor = "green"; vText = "Very Positive"; }
 
       const parentInfo = data.consensus[selectedYear] || data.consensus["all"];
       info = {
@@ -300,8 +300,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Color styling on badge dot & text
     const colorMap = {
       emerald: { text: "text-emerald-400", dot: "bg-emerald-400" },
-      cyan: { text: "text-cyan-400", dot: "bg-cyan-400" },
-      blue: { text: "text-blue-400", dot: "bg-blue-400" },
+      green: { text: "text-emerald-400", dot: "bg-emerald-400" },
+      cyan: { text: "text-emerald-400", dot: "bg-emerald-400" },
+      blue: { text: "text-sky-400", dot: "bg-sky-400" },
       amber: { text: "text-amber-400", dot: "bg-amber-400" },
       red: { text: "text-red-400", dot: "bg-red-400 animate-ping" },
     };
@@ -364,7 +365,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (reviews.length === 0) {
         csReviewsGrid.innerHTML = `
-          <div class="col-span-full py-8 text-center text-xs text-slate-500 bg-slate-900/40 rounded-xl border border-slate-800">
+          <div class="col-span-full py-8 text-center text-xs text-zinc-500 bg-[#10121a] rounded-xl border border-zinc-800">
             No sampled reviews found for this specific timeframe.
           </div>
         `;
@@ -378,19 +379,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 flex items-center gap-1">
                       <span>★</span> Critic Score: ${r.score}
                     </span>
-                    <span class="text-[10px] font-mono text-slate-400">${r.date}</span>
+                    <span class="text-[10px] font-mono text-zinc-400">${r.date}</span>
                   </div>
                   <div class="text-xs font-bold text-white flex items-center gap-1.5">
                     <span>${escapeHtml(r.author)}</span>
                   </div>
-                  <div class="text-[11px] text-slate-400 font-mono">${escapeHtml(r.outlet || "")} ${r.platform ? "• " + escapeHtml(r.platform) : ""}</div>
+                  <div class="text-[11px] text-zinc-400 font-mono">${escapeHtml(r.outlet || "")} ${r.platform ? "• " + escapeHtml(r.platform) : ""}</div>
                 </div>
-                <p class="text-xs text-slate-300 leading-relaxed italic bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
+                <p class="text-xs text-zinc-300 leading-relaxed italic bg-[#0c0e14]/70 p-2.5 rounded-lg border border-zinc-800">
                   "${escapeHtml(r.text)}"
                 </p>
-                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-slate-800/60">
+                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-zinc-800">
                   <span class="text-amber-400/90 font-semibold flex items-center gap-1">💼 OpenCritic Journalist</span>
-                  <span class="text-slate-500">Official Media Review</span>
+                  <span class="text-zinc-500">Official Media Review</span>
                 </div>
               </div>
             `;
@@ -401,7 +402,7 @@ document.addEventListener("DOMContentLoaded", () => {
               : "bg-red-500/15 text-red-400 border border-red-500/30";
             const badgeIcon = isPos ? "👍" : "👎";
             const badgeText = isPos ? "Recommended" : "Not Recommended";
-            const borderStyle = isPos ? "border-slate-800 hover:border-emerald-500/40" : "border-red-500/30 hover:border-red-500/60 shadow-sm shadow-red-500/5";
+            const borderStyle = isPos ? "border-zinc-800 hover:border-emerald-500/40" : "border-red-500/30 hover:border-red-500/60 shadow-sm shadow-red-500/5";
             const personaLabel = isPos ? "🟢 Verified Steam Citizen" : "🔴 Wanted / Community Protest";
 
             return `
@@ -411,19 +412,19 @@ document.addEventListener("DOMContentLoaded", () => {
                     <span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded ${badgeClass} flex items-center gap-1">
                       <span>${badgeIcon}</span> ${badgeText}
                     </span>
-                    <span class="text-[10px] font-mono text-slate-400">${r.date}</span>
+                    <span class="text-[10px] font-mono text-zinc-400">${r.date}</span>
                   </div>
                   <div class="flex items-center justify-between gap-2 text-xs">
-                    <span class="font-bold text-slate-200">${escapeHtml(r.author || "Verified Steam Player")}</span>
-                    <span class="text-[11px] font-mono text-cyan-400 font-semibold">${r.playtime != null ? r.playtime + " hrs on record" : ""}</span>
+                    <span class="font-bold text-zinc-200">${escapeHtml(r.author || "Verified Steam Player")}</span>
+                    <span class="text-[11px] font-mono text-amber-400 font-semibold">${r.playtime != null ? r.playtime + " hrs on record" : ""}</span>
                   </div>
                 </div>
-                <p class="text-xs text-slate-300 leading-relaxed italic bg-slate-950/60 p-2.5 rounded-lg border border-slate-800/80">
+                <p class="text-xs text-zinc-300 leading-relaxed italic bg-[#0c0e14]/70 p-2.5 rounded-lg border border-zinc-800">
                   "${escapeHtml(r.text)}"
                 </p>
-                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-slate-800/60">
+                <div class="flex items-center justify-between text-[10px] font-mono pt-1 border-t border-zinc-800">
                   <span class="${isPos ? 'text-emerald-400/90' : 'text-red-400/90'} font-semibold">${personaLabel}</span>
-                  <span class="text-slate-400">${r.helpful ? r.helpful.toLocaleString() + " found helpful" : "Verified Telemetry"}</span>
+                  <span class="text-zinc-400">${r.helpful ? r.helpful.toLocaleString() + " found helpful" : "Verified Telemetry"}</span>
                 </div>
               </div>
             `;
@@ -465,8 +466,8 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Player Review Volume",
         data: volumeData,
         yAxisID: "yVolume",
-        backgroundColor: "rgba(59, 130, 246, 0.18)",
-        hoverBackgroundColor: "rgba(59, 130, 246, 0.45)",
+        backgroundColor: "rgba(255, 199, 44, 0.18)",
+        hoverBackgroundColor: "rgba(255, 199, 44, 0.45)",
         borderRadius: isZoomedIn ? 4 : 2,
         order: 5,
         barPercentage: isZoomedIn ? 0.6 : 0.8,
@@ -480,7 +481,7 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Critic Consensus Benchmark (~92%)",
         data: criticBenchData,
         yAxisID: "yScore",
-        borderColor: "#f59e0b",
+        borderColor: "#ffc72c",
         borderWidth: 2,
         borderDash: [5, 4],
         pointRadius: 0,
@@ -498,8 +499,8 @@ document.addEventListener("DOMContentLoaded", () => {
         data: criticScoreData,
         yAxisID: "yScore",
         borderColor: "transparent",
-        backgroundColor: "#f59e0b",
-        pointBackgroundColor: "#f59e0b",
+        backgroundColor: "#ffc72c",
+        pointBackgroundColor: "#ffc72c",
         pointBorderColor: "#78350f",
         pointBorderWidth: 1.5,
         pointRadius: activeTimeline.map(d => {
@@ -520,11 +521,11 @@ document.addEventListener("DOMContentLoaded", () => {
         label: "Player Monthly Raw %",
         data: playerRawData,
         yAxisID: "yScore",
-        borderColor: "rgba(96, 165, 250, 0.45)",
+        borderColor: "rgba(56, 189, 248, 0.4)",
         borderWidth: isZoomedIn ? 2 : 1.5,
         pointRadius: activeTimeline.map(() => (isZoomedIn ? 4 : 1.5)),
         pointHoverRadius: 7,
-        pointBackgroundColor: "#60a5fa",
+        pointBackgroundColor: "#38bdf8",
         tension: 0.15,
         order: 4,
       });
@@ -545,10 +546,10 @@ document.addEventListener("DOMContentLoaded", () => {
         }),
         pointBackgroundColor: activeTimeline.map(d => {
           if (d.m === "2017-06") return "#ef4444";
-          if (d.m === "2020-05") return "#06b6d4";
-          return d.event ? "#38bdf8" : "#0284c7";
+          if (d.m === "2020-05") return "#22c55e";
+          return d.event ? "#ffc72c" : "#0284c7";
         }),
-        pointBorderColor: "#0f172a",
+        pointBorderColor: "#08090d",
         pointBorderWidth: 2,
         pointHoverRadius: 9,
         tension: 0.25,
@@ -615,8 +616,8 @@ document.addEventListener("DOMContentLoaded", () => {
               drawBorder: false,
             },
             ticks: {
-              color: "#94a3b8",
-              font: { family: "monospace", size: 11 },
+              color: "#9ca3af",
+              font: { family: "'JetBrains Mono', monospace", size: 10 },
               maxRotation: 0,
               autoSkip: false,
               callback: function(val, index) {
@@ -662,16 +663,16 @@ document.addEventListener("DOMContentLoaded", () => {
               color: "rgba(255, 255, 255, 0.06)",
             },
             ticks: {
-              color: "#94a3b8",
-              font: { family: "monospace", size: 11 },
+              color: "#9ca3af",
+              font: { family: "'JetBrains Mono', monospace", size: 10 },
               stepSize: 20,
               callback: (v) => (v <= 100 ? v + "%" : ""),
             },
             title: {
               display: true,
               text: "Rating / Sentiment Score (0–100)",
-              color: "#64748b",
-              font: { size: 11, weight: "bold" },
+              color: "#71717a",
+              font: { family: "Montserrat, sans-serif", size: 11, weight: "bold" },
             },
           },
           yVolume: {
@@ -733,7 +734,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (phDesc) phDesc.textContent = `Continuous multiplayer operations in ${monthName}. ${item.p_cnt.toLocaleString()} verified Steam reviews.`;
       if (phTag) {
         phTag.textContent = "Live Season";
-        phTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700";
+        phTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#141620] text-zinc-400 border border-zinc-700";
         phTag.classList.remove("hidden");
       }
     }
@@ -762,8 +763,8 @@ document.addEventListener("DOMContentLoaded", () => {
         barColor = "bg-blue-400";
       } else if (pScore < 90) {
         badgeText = "Very Pos";
-        badgeStyle = "bg-cyan-500/15 text-cyan-400 border-cyan-500/30";
-        barColor = "bg-cyan-400";
+        badgeStyle = "bg-emerald-500/15 text-emerald-300 border-emerald-500/30";
+        barColor = "bg-emerald-400";
       }
 
       if (phPlayerBadge) {
@@ -780,7 +781,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (phPlayerRoll) phPlayerRoll.textContent = "PS3/360/PS4";
       if (phPlayerBadge) {
         phPlayerBadge.textContent = "Pre-PC Launch";
-        phPlayerBadge.className = "px-1.5 py-0.5 rounded text-[8px] font-bold bg-slate-800 text-slate-400 border border-slate-700";
+        phPlayerBadge.className = "px-1.5 py-0.5 rounded text-[8px] font-bold bg-[#141620] text-zinc-400 border border-zinc-700";
       }
       if (phPlayerBar) {
         phPlayerBar.style.width = "0%";
@@ -809,11 +810,11 @@ document.addEventListener("DOMContentLoaded", () => {
           phCriticGap.className = "font-bold text-emerald-400";
         } else {
           phCriticGap.textContent = `Players +${Math.abs(gap).toFixed(1)}%`;
-          phCriticGap.className = "font-bold text-cyan-400";
+          phCriticGap.className = "font-bold text-emerald-400";
         }
       } else {
         phCriticGap.textContent = "Console Benchmark";
-        phCriticGap.className = "font-bold text-slate-400";
+        phCriticGap.className = "font-bold text-zinc-400";
       }
     }
 
@@ -887,7 +888,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (inspectorDesc) inspectorDesc.textContent = `Continuous gameplay & multiplayer operations in ${monthName}. ${item.p_cnt.toLocaleString()} verified Steam reviews recorded.`;
       if (inspectorTag) {
         inspectorTag.textContent = "Live Season";
-        inspectorTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-slate-800 text-slate-400 border border-slate-700";
+        inspectorTag.className = "px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-[#141620] text-zinc-400 border border-zinc-700";
         inspectorTag.classList.remove("hidden");
       }
     }
@@ -916,8 +917,8 @@ document.addEventListener("DOMContentLoaded", () => {
         barColor = "bg-blue-400";
       } else if (pScore < 90) {
         badgeText = "Very Positive";
-        badgeStyle = "bg-cyan-500/15 text-cyan-400 border border-cyan-500/30";
-        barColor = "bg-cyan-400";
+        badgeStyle = "bg-emerald-500/15 text-emerald-300 border border-emerald-500/30";
+        barColor = "bg-emerald-400";
       }
 
       if (valPlayerBadge) {
@@ -934,7 +935,7 @@ document.addEventListener("DOMContentLoaded", () => {
       if (valPlayerRolling) valPlayerRolling.textContent = "PS3 / Xbox 360 / PS4";
       if (valPlayerBadge) {
         valPlayerBadge.textContent = "Pre-PC Launch";
-        valPlayerBadge.className = "px-1.5 py-0.5 rounded text-[9px] font-bold bg-slate-800 text-slate-400 border border-slate-700";
+        valPlayerBadge.className = "px-1.5 py-0.5 rounded text-[9px] font-bold bg-[#141620] text-zinc-400 border border-zinc-700";
       }
       if (valPlayerBar) {
         valPlayerBar.style.width = "0%";
@@ -963,11 +964,11 @@ document.addEventListener("DOMContentLoaded", () => {
           valCriticGap.className = "font-bold text-emerald-400";
         } else {
           valCriticGap.textContent = `Players +${Math.abs(gap).toFixed(1)}% Higher`;
-          valCriticGap.className = "font-bold text-cyan-400";
+          valCriticGap.className = "font-bold text-emerald-400";
         }
       } else {
         valCriticGap.textContent = "Critical Benchmark Era";
-        valCriticGap.className = "font-bold text-slate-400";
+        valCriticGap.className = "font-bold text-zinc-400";
       }
     }
 
@@ -1095,7 +1096,7 @@ document.addEventListener("DOMContentLoaded", () => {
             type: "line",
             label: "Paradox Trajectory",
             data: trendData,
-            borderColor: "rgba(34, 211, 238, 0.9)",
+            borderColor: "rgba(255, 199, 44, 0.95)",
             borderWidth: 2.5,
             borderDash: [5, 4],
             tension: 0.35,
@@ -1113,16 +1114,16 @@ document.addEventListener("DOMContentLoaded", () => {
         plugins: {
           legend: { display: false },
           tooltip: {
-            backgroundColor: "rgba(15, 23, 42, 0.95)",
-            titleColor: "#ffffff",
-            bodyColor: "#94a3b8",
-            borderColor: "rgba(34, 211, 238, 0.4)",
+            backgroundColor: "rgba(16, 18, 25, 0.96)",
+            titleColor: "#ffc72c",
+            bodyColor: "#d4d4d8",
+            borderColor: "rgba(255, 199, 44, 0.4)",
             borderWidth: 1,
             padding: 12,
             boxPadding: 6,
             cornerRadius: 12,
-            titleFont: { family: "monospace", size: 12, weight: "bold" },
-            bodyFont: { size: 11 },
+            titleFont: { family: "'JetBrains Mono', monospace", size: 12, weight: "bold" },
+            bodyFont: { family: "Montserrat, sans-serif", size: 11 },
             callbacks: {
               title: (items) => {
                 if (!items.length) return "";
@@ -1163,13 +1164,13 @@ document.addEventListener("DOMContentLoaded", () => {
             title: {
               display: true,
               text: "Playtime at Review (Hours, Logarithmic Scale)",
-              color: "#64748b",
-              font: { family: "monospace", size: 10 }
+              color: "#71717a",
+              font: { family: "'JetBrains Mono', monospace", size: 10 }
             },
             grid: { color: "rgba(255, 255, 255, 0.05)", drawBorder: false },
             ticks: {
-              color: "#94a3b8",
-              font: { family: "monospace", size: 10 },
+              color: "#9ca3af",
+              font: { family: "'JetBrains Mono', monospace", size: 10 },
               callback: function(val) {
                 const standardTicks = [0.5, 1, 5, 20, 50, 100, 300, 1000, 3000];
                 if (standardTicks.includes(val)) {
@@ -1185,13 +1186,13 @@ document.addEventListener("DOMContentLoaded", () => {
             title: {
               display: true,
               text: "Approval %",
-              color: "#64748b",
-              font: { family: "monospace", size: 10 }
+              color: "#71717a",
+              font: { family: "'JetBrains Mono', monospace", size: 10 }
             },
             grid: { color: "rgba(255, 255, 255, 0.05)", drawBorder: false },
             ticks: {
-              color: "#94a3b8",
-              font: { family: "monospace", size: 10 },
+              color: "#9ca3af",
+              font: { family: "'JetBrains Mono', monospace", size: 10 },
               stepSize: 10,
               callback: (val) => `${val}%`
             }
@@ -1223,7 +1224,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (track) {
       track.innerHTML = milestones.map((m, idx) => {
         return `
-          <button data-idx="${idx}" class="milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-cyan-300 hover:border-cyan-500/40">
+          <button data-idx="${idx}" class="milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-[#10121a] text-zinc-400 border-zinc-800 hover:text-amber-300 hover:border-amber-400/40">
             ${m.date}
           </button>
         `;
@@ -1245,23 +1246,23 @@ document.addEventListener("DOMContentLoaded", () => {
       const tagClass = isBomb
         ? "bg-red-500/10 text-red-400 border-red-500/30"
         : isLegend
-        ? "bg-purple-500/10 text-purple-400 border-purple-500/30"
-        : "bg-emerald-500/10 text-emerald-400 border-emerald-500/30";
+        ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
+        : "bg-amber-500/10 text-amber-400 border-amber-500/30";
 
       const impactBadge = isBomb
         ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-red-950/90 text-red-300 border border-red-500/40 flex items-center gap-1 font-bold">★ COMMUNITY REVOLT</span>`
         : isLegend
-        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-purple-950/90 text-purple-300 border border-purple-500/40 flex items-center gap-1 font-bold">⭐ LANDMARK LAUNCH</span>`
-        : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 font-bold">🚀 MAJOR EXPANSION</span>`;
+        ? `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-emerald-950/90 text-emerald-300 border border-emerald-500/40 flex items-center gap-1 font-bold">⭐ LANDMARK LAUNCH</span>`
+        : `<span class="text-[9px] font-mono uppercase px-2 py-0.5 rounded bg-amber-950/90 text-amber-300 border border-amber-500/40 flex items-center gap-1 font-bold">🚀 MAJOR EXPANSION</span>`;
 
       return `
-        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-slate-800 p-5 flex flex-col justify-between cursor-pointer select-none shadow-xl" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
+        <div data-idx="${idx}" data-date="${m.date}" class="milestone-card snap-center flex-shrink-0 w-[290px] sm:w-[360px] md:w-[410px] hud-card rounded-2xl border border-zinc-800 p-5 flex flex-col justify-between cursor-pointer select-none shadow-xl" style="will-change: transform, opacity, filter; transition: border-color 0.25s ease, box-shadow 0.25s ease;">
           
           <!-- Card Header -->
           <div class="space-y-3">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <span class="font-mono font-bold text-xs text-cyan-300 bg-cyan-950/50 px-2 py-0.5 rounded border border-cyan-800/40">${m.date}</span>
+                <span class="font-mono font-bold text-xs text-amber-300 bg-amber-950/50 px-2 py-0.5 rounded border border-amber-500/40">${m.date}</span>
                 <span class="text-[10px] font-mono uppercase font-semibold px-2 py-0.5 rounded-full border ${tagClass}">${m.tag}</span>
               </div>
               ${impactBadge}
@@ -1271,35 +1272,35 @@ document.addEventListener("DOMContentLoaded", () => {
               ${m.title}
             </h4>
 
-            <p class="text-xs text-slate-300/90 leading-relaxed line-clamp-3 sm:line-clamp-4 font-sans">
+            <p class="text-xs text-zinc-300 leading-relaxed line-clamp-3 sm:line-clamp-4 font-sans">
               ${m.desc}
             </p>
           </div>
 
           <!-- Card Metrics & Action -->
-          <div class="space-y-3 pt-4 border-t border-slate-800/80 mt-4">
+          <div class="space-y-3 pt-4 border-t border-zinc-800/80 mt-4">
             <div class="grid grid-cols-3 gap-2 text-center">
-              <div class="hud-card bg-slate-950/80 rounded-xl p-2 border border-slate-800/80">
-                <div class="text-[9px] font-mono text-slate-400 uppercase font-bold">Critics</div>
+              <div class="hud-card bg-[#0a0c10]/90 rounded-xl p-2 border border-zinc-800/80">
+                <div class="text-[9px] font-mono text-zinc-400 uppercase font-bold">Critics</div>
                 <div class="font-mono font-bold text-amber-400 text-xs sm:text-sm mt-0.5">
                   ${m.critic_avg ? m.critic_avg + "/100" : (m.critic_cum ? "~" + m.critic_cum : "Pre-PC")}
                 </div>
               </div>
-              <div class="hud-card bg-slate-950/80 rounded-xl p-2 border border-slate-800/80">
-                <div class="text-[9px] font-mono text-slate-400 uppercase font-bold">Player %</div>
-                <div class="font-mono font-bold ${isBomb ? 'text-red-400 glow-red' : 'text-cyan-400 glow-cyan'} text-xs sm:text-sm mt-0.5">
+              <div class="hud-card bg-[#0a0c10]/90 rounded-xl p-2 border border-zinc-800/80">
+                <div class="text-[9px] font-mono text-zinc-400 uppercase font-bold">Player %</div>
+                <div class="font-mono font-bold ${isBomb ? 'text-red-400 glow-red' : 'text-amber-400 glow-gold'} text-xs sm:text-sm mt-0.5">
                   ${m.player_pct ? m.player_pct + "%" : "Pre-PC"}
                 </div>
               </div>
-              <div class="hud-card bg-slate-950/80 rounded-xl p-2 border border-slate-800/80">
-                <div class="text-[9px] font-mono text-slate-400 uppercase font-bold">Volume</div>
-                <div class="font-mono font-bold text-slate-200 text-xs sm:text-sm mt-0.5">
+              <div class="hud-card bg-[#0a0c10]/90 rounded-xl p-2 border border-zinc-800/80">
+                <div class="text-[9px] font-mono text-zinc-400 uppercase font-bold">Volume</div>
+                <div class="font-mono font-bold text-zinc-200 text-xs sm:text-sm mt-0.5">
                   ${m.player_vol ? (m.player_vol > 9999 ? (m.player_vol/1000).toFixed(0) + 'k' : m.player_vol.toLocaleString()) : "-"}
                 </div>
               </div>
             </div>
 
-            <button onclick="event.stopPropagation(); jumpToMilestone('${m.date}')" class="zoom-btn w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-cyan-500 hover:text-slate-950 border border-cyan-500/30 hover:border-transparent text-cyan-300 transition-all text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-sm">
+            <button onclick="event.stopPropagation(); jumpToMilestone('${m.date}')" class="zoom-btn w-full py-2 px-3 rounded-xl bg-[#141620] hover:bg-amber-400 hover:text-black border border-amber-500/30 hover:border-amber-400 text-amber-300 transition-all text-xs font-mono font-bold flex items-center justify-center gap-1.5 shadow-sm">
               <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v3m0 0v3m0-3h3m-3 0H7"/></svg>
               <span>ZOOM TIMELINE TO ${m.date}</span>
             </button>
@@ -1331,10 +1332,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
       pips.forEach((pip, pIdx) => {
         if (pIdx === idx) {
-          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all duration-200 border bg-cyan-500/20 text-cyan-300 border-cyan-400 shadow-sm shadow-cyan-500/20 scale-105";
+          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all duration-200 border bg-amber-400/20 text-amber-300 border-amber-400 shadow-sm shadow-amber-400/25 scale-105";
           pip.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
         } else {
-          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-slate-900/80 text-slate-400 border-slate-800 hover:text-cyan-300 hover:border-cyan-500/40";
+          pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-[#10121a] text-zinc-400 border-zinc-800 hover:text-amber-300 hover:border-amber-400/40";
         }
       });
     }
@@ -1381,17 +1382,17 @@ document.addEventListener("DOMContentLoaded", () => {
           card.style.zIndex = "10";
           if (isBomb) {
             card.style.borderColor = `rgba(239, 68, 68, ${focus.toFixed(2)})`;
-            card.style.boxShadow = `0 16px 32px -6px rgba(239, 68, 68, ${(focus * 0.28).toFixed(2)})`;
+            card.style.boxShadow = `0 16px 32px -6px rgba(239, 68, 68, ${(focus * 0.35).toFixed(2)})`;
           } else if (isLegend) {
-            card.style.borderColor = `rgba(168, 85, 247, ${focus.toFixed(2)})`;
-            card.style.boxShadow = `0 16px 32px -6px rgba(168, 85, 247, ${(focus * 0.28).toFixed(2)})`;
+            card.style.borderColor = `rgba(34, 197, 94, ${focus.toFixed(2)})`;
+            card.style.boxShadow = `0 16px 32px -6px rgba(34, 197, 94, ${(focus * 0.30).toFixed(2)})`;
           } else {
-            card.style.borderColor = `rgba(34, 211, 238, ${focus.toFixed(2)})`;
-            card.style.boxShadow = `0 16px 32px -6px rgba(34, 211, 238, ${(focus * 0.28).toFixed(2)})`;
+            card.style.borderColor = `rgba(255, 199, 44, ${focus.toFixed(2)})`;
+            card.style.boxShadow = `0 16px 32px -6px rgba(255, 199, 44, ${(focus * 0.28).toFixed(2)})`;
           }
         } else {
           card.style.zIndex = "1";
-          card.style.borderColor = "rgba(51, 65, 85, 0.5)";
+          card.style.borderColor = "rgba(255, 255, 255, 0.08)";
           card.style.boxShadow = "none";
         }
       });
