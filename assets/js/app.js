@@ -1535,6 +1535,28 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
+  // Background Landscape Vista Opacity Controller
+  const bgLandscapeImg = document.getElementById("bg-landscape-img");
+  const btnToggleBg = document.getElementById("btn-toggle-bg");
+  const bgOpacityLabel = document.getElementById("bg-opacity-label");
+
+  if (btnToggleBg && bgLandscapeImg) {
+    const vistaModes = [
+      { label: "FADED", opacity: "0.14" },
+      { label: "WARM DUSK", opacity: "0.26" },
+      { label: "SUBTLE", opacity: "0.07" },
+      { label: "OFF", opacity: "0" }
+    ];
+    let vistaIdx = 0;
+
+    btnToggleBg.addEventListener("click", () => {
+      vistaIdx = (vistaIdx + 1) % vistaModes.length;
+      const mode = vistaModes[vistaIdx];
+      bgLandscapeImg.style.opacity = mode.opacity;
+      if (bgOpacityLabel) bgOpacityLabel.textContent = mode.label;
+    });
+  }
+
   // Initialize dropdowns, charts, carousel, and consensus
   populateMonthDropdown("all");
   initChart();
