@@ -304,6 +304,45 @@
       background: #12141c !important;
       border-color: #272a38 !important;
     }
+
+    /* Carousel Edge Vignettes (prevents white artifacting in dark mode) */
+    .carousel-vignette-left {
+      background: linear-gradient(to right, rgba(247, 246, 242, 0.95) 0%, rgba(247, 246, 242, 0) 100%);
+    }
+    .carousel-vignette-right {
+      background: linear-gradient(to left, rgba(247, 246, 242, 0.95) 0%, rgba(247, 246, 242, 0) 100%);
+    }
+    html.dark .carousel-vignette-left {
+      background: linear-gradient(to right, rgba(16, 18, 25, 0.98) 0%, rgba(16, 18, 25, 0) 100%) !important;
+    }
+    html.dark .carousel-vignette-right {
+      background: linear-gradient(to left, rgba(16, 18, 25, 0.98) 0%, rgba(16, 18, 25, 0) 100%) !important;
+    }
+
+    /* Slider Wheel Thumb in Dark Mode */
+    html.dark #milestone-wheel-range::-webkit-slider-thumb {
+      border: 2px solid #ffc72c !important;
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.6) !important;
+    }
+    html.dark #milestone-wheel-range::-moz-range-thumb {
+      border: 2px solid #ffc72c !important;
+      box-shadow: 0 2px 10px rgba(217, 119, 6, 0.6) !important;
+    }
+
+    /* Tooltips & Floating Cards in Dark Mode */
+    html.dark #plot-hover-card,
+    html.dark .bg-white\/98,
+    html.dark .bg-white\/95 {
+      background-color: rgba(18, 20, 28, 0.98) !important;
+    }
+
+    /* Callout Gradients in Dark Mode */
+    html.dark .from-amber-50 {
+      --tw-gradient-from: rgba(217, 119, 6, 0.15) var(--tw-gradient-from-position) !important;
+    }
+    html.dark .to-orange-50 {
+      --tw-gradient-to: rgba(234, 88, 12, 0.12) var(--tw-gradient-to-position) !important;
+    }
   </style>
 </head>
 <body class="bg-linen sunset-ambient text-stone-900 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-200 selection:text-amber-950 relative">
@@ -1050,8 +1089,8 @@
       <!-- Slidable Cards Viewport -->
       <div class="relative w-full overflow-hidden">
         <!-- Subtle gradient vignettes on edges matching page background -->
-        <div class="pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-r from-[#f7f6f2] to-transparent z-20"></div>
-        <div class="pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 bg-gradient-to-l from-[#f7f6f2] to-transparent z-20"></div>
+        <div class="carousel-vignette-left pointer-events-none absolute left-0 top-0 bottom-0 w-8 sm:w-16 z-20 transition-all duration-200"></div>
+        <div class="carousel-vignette-right pointer-events-none absolute right-0 top-0 bottom-0 w-8 sm:w-16 z-20 transition-all duration-200"></div>
 
         <div id="milestone-slider" class="flex items-stretch gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory py-4 px-8 sm:px-20 scrollbar-none" style="scrollbar-width: none; -ms-overflow-style: none;">
           <!-- Populated dynamically by app.js -->

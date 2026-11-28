@@ -1088,7 +1088,7 @@ document.addEventListener("DOMContentLoaded", () => {
             pointRadius: 3.5,
             pointHoverRadius: 6.5,
             backgroundColor: pointsData.map(d => d.color),
-            borderColor: "rgba(255, 255, 255, 0.9)",
+            borderColor: document.documentElement.classList.contains("dark") ? "rgba(0, 0, 0, 0.6)" : "rgba(255, 255, 255, 0.9)",
             borderWidth: 1,
             hoverBorderColor: "#d97706",
             hoverBorderWidth: 2,
@@ -1600,6 +1600,9 @@ document.addEventListener("DOMContentLoaded", () => {
         if (scatterChart.options.scales.y.grid) scatterChart.options.scales.y.grid.color = gridColor;
         if (scatterChart.options.scales.y.ticks) scatterChart.options.scales.y.ticks.color = tickColor;
         if (scatterChart.options.scales.y.title) scatterChart.options.scales.y.title.color = titleColor;
+      }
+      if (scatterChart.data.datasets && scatterChart.data.datasets[0]) {
+        scatterChart.data.datasets[0].borderColor = isDark ? "rgba(0, 0, 0, 0.6)" : "rgba(255, 255, 255, 0.9)";
       }
       if (scatterChart.data.datasets && scatterChart.data.datasets[1]) {
         scatterChart.data.datasets[1].borderColor = isDark ? "#ffc72c" : "#d97706";
