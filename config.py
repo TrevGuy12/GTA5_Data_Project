@@ -1,12 +1,12 @@
 """Central configuration file for GTA 5 Review Data Project."""
 
+import importlib
 import os
 from pathlib import Path
 
 # Load optional .env file for PostgreSQL credentials
 try:
-    from dotenv import load_dotenv
-    load_dotenv()
+    importlib.import_module("dotenv").load_dotenv()
 except ImportError:
     pass
 
@@ -24,7 +24,7 @@ AGGREGATED_TIMELINE_PARQUET = PROCESSED_DATA_DIR / "aggregated_rating_timeline.p
 
 # PostgreSQL Configuration (Serving database for the website)
 PG_HOST = os.getenv("PG_HOST", "localhost")
-PG_PORT = int(os.getenv("PG_PORT", 5432))
+PG_PORT = int(os.getenv("PG_PORT") or "5432")
 PG_DB = os.getenv("PG_DB", "gta5_reviews")
 PG_USER = os.getenv("PG_USER", "postgres")
 PG_PASSWORD = os.getenv("PG_PASSWORD", "postgres")
