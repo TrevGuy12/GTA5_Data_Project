@@ -43,7 +43,7 @@
         }
       }
     };
-    if (localStorage.getItem('gta_theme') === 'dark') {
+    if (localStorage.getItem('gta_theme') !== 'light') {
       document.documentElement.classList.add('dark');
     }
   </script>
@@ -580,6 +580,11 @@
       content-visibility: auto;
       contain-intrinsic-size: 1px 750px;
     }
+
+    /* Ensure floating plot hover card stays absolutely positioned in both light & dark modes */
+    #plot-hover-card {
+      position: absolute !important;
+    }
   </style>
 </head>
 <body class="bg-linen sunset-ambient text-stone-900 min-h-screen flex flex-col font-sans antialiased selection:bg-amber-200 selection:text-amber-950 relative">
@@ -628,21 +633,22 @@
             id="theme-toggle" 
             type="button" 
             role="switch" 
-            aria-checked="false" 
+            aria-checked="true" 
             aria-label="Toggle between Light and Dark mode"
             class="relative flex items-center justify-between w-14 h-7 rounded-full bg-stone-200 p-0.5 cursor-pointer transition-colors duration-300 focus:outline-none select-none"
           >
-            <span class="flex items-center justify-center w-6 h-6 text-amber-500 text-xs select-none">☀️</span>
-            <span class="flex items-center justify-center w-6 h-6 text-sky-400 text-xs select-none">🌙</span>
+            <span class="flex items-center justify-center w-6 h-6 text-amber-500 text-xs select-none pointer-events-none">☀️</span>
+            <span class="flex items-center justify-center w-6 h-6 text-sky-400 text-xs select-none pointer-events-none">🌙</span>
             <span 
               id="theme-knob" 
-              class="absolute left-0.5 top-0.5 w-6 h-6 rounded-full bg-white shadow-md transform transition-transform duration-300 flex items-center justify-center text-xs select-none pointer-events-none"
+              class="absolute left-0.5 top-0.5 w-6 h-6 rounded-full bg-stone-900 text-sky-300 shadow-md transform transition-transform duration-300 flex items-center justify-center text-xs select-none pointer-events-none"
+              style="transform: translateX(28px);"
             >
-              ☀️
+              🌙
             </span>
           </button>
-          <span id="theme-mode-text" class="text-[10px] font-mono font-bold text-stone-600 hidden md:inline-block pr-1.5 select-none tracking-wider">
-            LIGHT
+          <span id="theme-mode-text" class="text-[10px] font-mono font-bold text-amber-400 hidden md:inline-block pr-1.5 select-none tracking-wider">
+            DARK
           </span>
         </div>
 
@@ -925,7 +931,7 @@
           <canvas id="timelineChart"></canvas>
 
           <!-- FLOATING ATTACHED PLOT HOVER CARD (Editorial Dossier Style) -->
-          <div id="plot-hover-card" class="absolute pointer-events-none z-50 hidden opacity-0 transition-all duration-75 w-[320px] sm:w-[360px] hud-card hud-corner rounded-xl p-3.5 shadow-2xl space-y-2.5 border border-amber-500/50 backdrop-blur-xl bg-white/98">
+          <div id="plot-hover-card" class="absolute pointer-events-none z-50 hidden opacity-0 transition-opacity duration-75 w-[320px] sm:w-[360px] hud-card hud-corner rounded-xl p-3.5 shadow-2xl space-y-2.5 border border-amber-500/50 backdrop-blur-xl bg-white/98">
             
             <!-- Header: Month & Event Badge -->
             <div class="flex items-center justify-between border-b border-stone-200 pb-2">
@@ -1368,8 +1374,8 @@
   </footer>
 
   <!-- DATA & APP LOGIC -->
-  <script src="assets/js/timeline-data.js"></script>
-  <script src="assets/js/app.js"></script>
+  <script src="assets/js/timeline-data.js?v=20261130"></script>
+  <script src="assets/js/app.js?v=20261130"></script>
 
 </body>
 </html>

@@ -850,8 +850,9 @@ document.addEventListener("DOMContentLoaded", () => {
     posX = Math.max(8, Math.min(cWidth - cardWidth - 8, posX));
 
     // Vertical: Center on caretY, clamped within container
+    const maxTop = Math.max(8, cHeight - cardHeight - 8);
     let posY = caretY - cardHeight / 2;
-    posY = Math.max(8, Math.min(cHeight - cardHeight - 8, posY));
+    posY = Math.max(8, Math.min(maxTop, posY));
 
     plotHoverCard.style.left = `${posX}px`;
     plotHoverCard.style.top = `${posY}px`;
@@ -1335,7 +1336,10 @@ document.addEventListener("DOMContentLoaded", () => {
       pips.forEach((pip, pIdx) => {
         if (pIdx === idx) {
           pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold transition-all duration-200 border bg-amber-100 text-amber-900 border-amber-500 shadow-sm scale-105";
-          pip.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" });
+          if (track) {
+            const targetLeft = pip.offsetLeft - (track.clientWidth / 2) + (pip.offsetWidth / 2);
+            track.scrollTo({ left: Math.max(0, targetLeft), behavior: "smooth" });
+          }
         } else {
           pip.className = "milestone-pip flex-shrink-0 px-2.5 py-1 rounded-lg text-[10px] font-mono font-medium transition-all duration-200 border bg-stone-100 text-stone-600 border-stone-200 hover:text-amber-900 hover:border-amber-400";
         }
@@ -1601,8 +1605,14 @@ document.addEventListener("DOMContentLoaded", () => {
   initMilestoneCarousel();
   updateConsensusCard("all", "all");
 
-  // Sync initial theme with switch UI & charts
-  const initialTheme = document.documentElement.classList.contains("dark") ? "dark" : (localStorage.getItem("gta_theme") || "light");
+  // Sync initial theme with switch UI & charts (defaults to dark)
+  let storedTheme = null;
+  try {
+    storedTheme = localStorage.getItem("gta_theme");
+  } catch (e) {
+    // safe fallback if storage restricted
+  }
+  const initialTheme = storedTheme === "light" ? "light" : "dark";
   applyTheme(initialTheme);
 
   // Set default inspector to 2017-06 (The iconic review bomb)
